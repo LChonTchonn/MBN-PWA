@@ -1,0 +1,14 @@
+{
+    "name": "Test mobile hors ligne",
+    "short_name": "Test hors ligne",
+    "description": "Prototype de vérification du fonctionnement hors ligne et du stockage local.",
+    "start_url": "./",
+    "scope": "./",
+    "display": "standalone",
+    "background_color": "#edf3fa",
+    "theme_color": "#164e8a",
+    "icons": [
+        {"src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+        {"src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png"}
+    ]
+}

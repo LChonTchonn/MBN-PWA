@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#164e8a">
+    <title>Test mobile hors ligne</title>
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+    <link rel="stylesheet" href="./app.css">
+    <script src="./app.js" defer></script>
+</head>
+<body>
+    <main>
+        <header>
+            <p class="eyebrow">Prototype de faisabilité</p>
+            <h1>Test mobile hors ligne</h1>
+            <p>Vérifiez que cette page et son stockage fonctionnent sans réseau.</p>
+        </header>
+
+        <section aria-labelledby="preparation-titre">
+            <h2 id="preparation-titre">1. Préparation</h2>
+            <p id="cache-statut" role="status">Vérification de la préparation hors ligne…</p>
+            <p id="reseau-statut" class="secondary"></p>
+            <p class="secondary">Vous pouvez ajouter cette page à l’écran d’accueil si votre navigateur et votre entreprise l’autorisent.</p>
+        </section>
+
+        <section aria-labelledby="stockage-titre">
+            <h2 id="stockage-titre">2. Stockage local</h2>
+            <label for="texte-test">Texte de test non sensible</label>
+            <textarea id="texte-test" rows="4" placeholder="Par exemple : essai du 30 décembre" disabled></textarea>
+            <div class="actions">
+                <button id="enregistrer" type="button" disabled>Enregistrer sur ce téléphone</button>
+                <button id="supprimer" type="button" class="secondary-button" disabled>Effacer le test</button>
+            </div>
+            <p id="stockage-statut" role="status">Ouverture du stockage local…</p>
+        </section>
+
+        <section aria-labelledby="test-titre">
+            <h2 id="test-titre">3. Essai en mode avion</h2>
+            <ol>
+                <li>Attendez que la préparation hors ligne soit confirmée, puis enregistrez un texte de test.</li>
+                <li>Fermez l’application, activez le mode avion et vérifiez que le Wi-Fi est désactivé.</li>
+                <li>Rouvrez l’application depuis son icône ou depuis un favori. Vérifiez le texte, modifiez-le et enregistrez-le.</li>
+                <li>Fermez et rouvrez l’application, toujours hors ligne, pour vérifier la modification.</li>
+            </ol>
+            <p class="warning">N’utilisez aucune donnée sensible : le stockage du navigateur peut être effacé par l’utilisateur, le système ou les règles de l’entreprise.</p>
+        </section>
+    </main>
+</body>
+</html>
