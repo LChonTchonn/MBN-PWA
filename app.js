@@ -19,7 +19,21 @@ const categories = document.getElementById("categories");
 const datesNote = document.getElementById("dates-note");
 const retour = document.getElementById("retour");
 const enregistrer = document.getElementById("enregistrer");
+const enregistrerBas = document.getElementById("enregistrer-bas");
 const supprimer = document.getElementById("supprimer");
+const ajouterFichier = document.getElementById("ajouter-fichier");
+const prendrePhoto = document.getElementById("prendre-photo");
+const capturePhoto = document.getElementById("capture-photo");
+const captureAttente = document.getElementById("capture-attente");
+const sauverPhoto = document.getElementById("sauver-photo");
+const abandonnerPhoto = document.getElementById("abandonner-photo");
+const lienPhoto = document.getElementById("lien-photo");
+const ajouterLien = document.getElementById("ajouter-lien");
+const messagePhotos = document.getElementById("message-photos");
+const listePhotos = document.getElementById("liste-photos");
+const visionneuse = document.getElementById("visionneuse");
+const photoPleinEcran = document.getElementById("photo-plein-ecran");
+const fermerVisionneuse = document.getElementById("fermer-visionneuse");
 
 let notes = [];
 let originale = null;
@@ -28,6 +42,11 @@ let descendant = true;
 let operation = false;
 let stockagePret = false;
 let numeroChargement = 0;
+let photos = [];
+let photosModifiees = false;
+let captureEnAttente = null;
+let generationPhotos = 0;
+let urlsPhotos = [];
 
 function afficherMessage(texte, erreur = false) {
     message.textContent = texte;
@@ -170,13 +189,13 @@ async function chargerNotes() {
 }
 
 function valeursFormulaire() {
-    return {titre: titre.value, categorie: categorie.value, contenu: contenu.value};
+    return {titre: titre.value, categorie: categorie.value, contenu: contenu.value, photos: [...photos]};
 }
 
 function estModifie() {
     if (!initial) return false;
     const actuel = valeursFormulaire();
-    return actuel.titre !== initial.titre || actuel.categorie !== initial.categorie || actuel.contenu !== initial.contenu;
+    return actuel.titre !== initial.titre || actuel.categorie !== initial.categorie || actuel.contenu !== initial.contenu || photosModifiees || !!captureEnAttente || !!lienPhoto.value.trim();
 }
 
 function ouvrirEdition(note = null) {
@@ -185,6 +204,14 @@ function ouvrirEdition(note = null) {
     titre.value = note?.titre || "";
     categorie.value = note?.categorie || "";
     contenu.value = note?.contenu || "";
+    photos = [...(note?.photos || [])];
+    photosModifiees = false;
+    captureEnAttente = null;
+    capturePhoto.value = "";
+    captureAttente.hidden = true;
+    lienPhoto.value = "";
+    afficherMessagePhotos("");
+    afficherPhotos();
     titre.setCustomValidity("");
     initial = valeursFormulaire();
     titreEdition.textContent = note ? "Modifier la note" : "Nouvelle note";
@@ -202,6 +229,9 @@ function demanderRetour() {
 }
 
 function retourListe() {
+    libererPhotos();
+    photos = [];
+    captureEnAttente = null;
     initial = null;
     originale = null;
     vueEdition.hidden = true;
@@ -212,12 +242,27 @@ function retourListe() {
 
 function bloquerFormulaire(bloquer) {
     operation = bloquer;
-    titre.disabled = categorie.disabled = contenu.disabled = retour.disabled = enregistrer.disabled = supprimer.disabled = bloquer;
+    titre.disabled = categorie.disabled = contenu.disabled = retour.disabled = enregistrer.disabled = enregistrerBas.disabled = supprimer.disabled = bloquer;
+    ajouterFichier.disabled = prendrePhoto.disabled = sauverPhoto.disabled = abandonnerPhoto.disabled = lienPhoto.disabled = ajouterLien.disabled = bloquer;
+    listePhotos.querySelectorAll("button, a").forEach(element => {
+        if (element.tagName === "BUTTON") element.disabled = bloquer;
+        else element.setAttribute("aria-disabled", String(bloquer));
+    });
 }
 
 formulaire.addEventListener("submit", async evenement => {
     evenement.preventDefault();
     if (operation || !stockagePret) return;
+    if (captureEnAttente) {
+        afficherMessagePhotos("Enregistrez ou abandonnez la photo prise avant d’enregistrer la note.", true);
+        sauverPhoto.focus();
+        return;
+    }
+    if (lienPhoto.value.trim()) {
+        afficherMessagePhotos("Ajoutez le lien saisi ou effacez-le avant d’enregistrer la note.", true);
+        lienPhoto.focus();
+        return;
+    }
     const valeurs = valeursFormulaire();
     valeurs.titre = valeurs.titre.trim();
     valeurs.categorie = valeurs.categorie.trim();
@@ -252,6 +297,256 @@ supprimer.addEventListener("click", async () => {
     }
 });
 
+function afficherMessagePhotos(texte, erreur = false) {
+    messagePhotos.textContent = texte;
+    messagePhotos.classList.toggle("erreur", erreur);
+    messagePhotos.hidden = !texte;
+}
+
+function libererPhotos() {
+    generationPhotos++;
+    if (visionneuse.open) visionneuse.close();
+    photoPleinEcran.removeAttribute("src");
+    urlsPhotos.forEach(url => URL.revokeObjectURL(url));
+    urlsPhotos = [];
+    listePhotos.replaceChildren();
+}
+
+function afficherPhotos() {
+    libererPhotos();
+    const generation = generationPhotos;
+    photos.forEach((photo, index) => {
+        const carte = document.createElement("div");
+        carte.className = "photo-carte";
+        const apercu = document.createElement("button");
+        apercu.type = "button";
+        apercu.className = "photo-apercu";
+        apercu.setAttribute("aria-label", `Afficher ${photo.nom}`);
+        const nom = document.createElement("p");
+        nom.className = "photo-nom";
+        nom.textContent = photo.nom;
+        const retirer = document.createElement("button");
+        retirer.type = "button";
+        retirer.className = "bouton-secondaire photo-action";
+        retirer.textContent = "Retirer";
+        retirer.setAttribute("aria-label", `Retirer ${photo.nom} de la note`);
+        retirer.addEventListener("click", () => {
+            if (operation) return;
+            photos.splice(index, 1);
+            photosModifiees = true;
+            afficherPhotos();
+        });
+        carte.append(apercu, nom);
+        if (photo.type === "lien") {
+            const ouvrir = document.createElement("a");
+            ouvrir.href = photo.url;
+            ouvrir.target = "_blank";
+            ouvrir.rel = "noopener noreferrer";
+            ouvrir.referrerPolicy = "no-referrer";
+            ouvrir.textContent = "Ouvrir le lien";
+            ouvrir.addEventListener("click", evenement => {
+                if (operation || !navigator.onLine) {
+                    evenement.preventDefault();
+                    if (!navigator.onLine) afficherMessagePhotos("Photo cloud inaccessible hors ligne. Reconnectez-vous pour ouvrir le lien.", true);
+                }
+            });
+            carte.appendChild(ouvrir);
+        }
+        carte.appendChild(retirer);
+        listePhotos.appendChild(carte);
+
+        let source = "";
+        const afficherErreur = texte => {
+            if (generation !== generationPhotos) return;
+            source = "";
+            apercu.textContent = texte;
+        };
+        const montrerImage = url => {
+            if (generation !== generationPhotos) return;
+            source = url;
+            const image = document.createElement("img");
+            image.alt = "";
+            image.referrerPolicy = "no-referrer";
+            image.onerror = () => afficherErreur(photo.type === "lien" ? "Image inaccessible. Ouvrez le lien." : "Image impossible à afficher.");
+            image.src = url;
+            apercu.replaceChildren(image);
+        };
+        const chargerFichier = async () => {
+            try {
+                const permission = await photo.fichier.queryPermission({mode: "read"});
+                if (permission !== "granted") {
+                    afficherErreur("Toucher pour autoriser l’accès");
+                    return;
+                }
+                const fichier = await photo.fichier.getFile();
+                if (generation !== generationPhotos) return;
+                const url = URL.createObjectURL(fichier);
+                urlsPhotos.push(url);
+                montrerImage(url);
+            } catch (erreur) {
+                console.error("Lecture de la photo impossible :", erreur);
+                afficherErreur("Fichier inaccessible. Toucher pour réessayer.");
+            }
+        };
+        apercu.addEventListener("click", async () => {
+            if (operation) return;
+            if (photo.type === "lien" && !navigator.onLine) {
+                afficherMessagePhotos("Photo cloud inaccessible hors ligne. Reconnectez-vous pour la consulter.", true);
+                return;
+            }
+            if (!source && photo.type === "fichier") {
+                try {
+                    const permission = await photo.fichier.requestPermission({mode: "read"});
+                    if (permission !== "granted") {
+                        afficherMessagePhotos("L’accès à cette photo n’a pas été autorisé.", true);
+                        return;
+                    }
+                    await chargerFichier();
+                } catch (erreur) {
+                    console.error("Autorisation de la photo impossible :", erreur);
+                    afficherMessagePhotos("Impossible d’accéder à la photo. Vérifiez qu’elle existe toujours et autorisez son accès.", true);
+                    return;
+                }
+            }
+            if (generation !== generationPhotos) return;
+            if (!source) {
+                afficherMessagePhotos("Cette image ne peut pas être affichée. Pour un lien cloud, ouvrez le lien ou utilisez un lien direct vers l’image.", true);
+                return;
+            }
+            photoPleinEcran.src = source;
+            photoPleinEcran.alt = photo.nom;
+            visionneuse.showModal();
+        });
+        if (photo.type === "lien") {
+            if (navigator.onLine) montrerImage(photo.url);
+            else afficherErreur("Photo cloud indisponible hors ligne");
+        } else {
+            apercu.textContent = "Chargement…";
+            chargerFichier();
+        }
+    });
+}
+
+function ajouterPhotosFichiers(fichiers) {
+    fichiers.forEach(fichier => photos.push({type: "fichier", nom: fichier.name, fichier}));
+    if (fichiers.length) {
+        photosModifiees = true;
+        afficherMessagePhotos("Photos ajoutées. Enregistrez la note pour conserver les associations.");
+        afficherPhotos();
+    }
+}
+
+ajouterFichier.addEventListener("click", async () => {
+    if (operation) return;
+    if (!window.showOpenFilePicker) {
+        afficherMessagePhotos("La sélection de fichiers sans copie n’est pas disponible dans ce navigateur. Utilisez un navigateur compatible ou ajoutez un lien cloud.", true);
+        return;
+    }
+    try {
+        bloquerFormulaire(true);
+        const fichiers = await window.showOpenFilePicker({
+            multiple: true,
+            types: [{description: "Images", accept: {"image/*": [".jpg", ".jpeg", ".png", ".webp", ".gif", ".heic", ".heif"]}}]
+        });
+        ajouterPhotosFichiers(fichiers);
+    } catch (erreur) {
+        if (erreur.name !== "AbortError") {
+            console.error("Sélection de photos impossible :", erreur);
+            afficherMessagePhotos("Impossible de sélectionner les photos. Vérifiez les autorisations du navigateur.", true);
+        }
+    } finally {
+        bloquerFormulaire(false);
+    }
+});
+
+prendrePhoto.addEventListener("click", () => {
+    if (operation) return;
+    if (!window.showSaveFilePicker) {
+        afficherMessagePhotos("L’enregistrement d’une photo sans copie dans l’application n’est pas disponible dans ce navigateur.", true);
+        return;
+    }
+    if (captureEnAttente) {
+        afficherMessagePhotos("Enregistrez ou abandonnez d’abord la photo déjà prise.", true);
+        return;
+    }
+    capturePhoto.value = "";
+    capturePhoto.click();
+});
+
+capturePhoto.addEventListener("change", () => {
+    const fichier = capturePhoto.files[0];
+    if (!fichier) return;
+    if (!fichier.type.startsWith("image/")) {
+        afficherMessagePhotos("Le fichier sélectionné n’est pas une image.", true);
+        capturePhoto.value = "";
+        return;
+    }
+    captureEnAttente = fichier;
+    captureAttente.hidden = false;
+    afficherMessagePhotos("Choisissez où enregistrer cette photo avant d’enregistrer la note.");
+});
+
+sauverPhoto.addEventListener("click", async () => {
+    if (operation || !captureEnAttente) return;
+    let fichier;
+    bloquerFormulaire(true);
+    try {
+        fichier = await window.showSaveFilePicker({suggestedName: captureEnAttente.name || `photo-${Date.now()}.jpg`, startIn: "pictures"});
+    } catch (erreur) {
+        bloquerFormulaire(false);
+        if (erreur.name !== "AbortError") {
+            console.error("Choix de l’emplacement impossible :", erreur);
+            afficherMessagePhotos("Impossible de choisir l’emplacement de la photo. Vérifiez les autorisations du navigateur.", true);
+        }
+        return;
+    }
+    try {
+        const destination = await fichier.createWritable();
+        await destination.write(captureEnAttente);
+        await destination.close();
+        captureEnAttente = null;
+        capturePhoto.value = "";
+        captureAttente.hidden = true;
+        ajouterPhotosFichiers([fichier]);
+    } catch (erreur) {
+        console.error("Enregistrement de la photo impossible :", erreur);
+        afficherMessagePhotos("Impossible d’enregistrer la photo. Choisissez un emplacement autorisé et réessayez ; vérifiez le fichier de destination si nécessaire.", true);
+    } finally {
+        bloquerFormulaire(false);
+    }
+});
+
+abandonnerPhoto.addEventListener("click", () => {
+    if (!captureEnAttente || !window.confirm("Abandonner la photo prise et non enregistrée ?")) return;
+    captureEnAttente = null;
+    capturePhoto.value = "";
+    captureAttente.hidden = true;
+    afficherMessagePhotos("Photo abandonnée.");
+});
+
+ajouterLien.addEventListener("click", () => {
+    if (operation) return;
+    let url;
+    try {
+        url = new URL(lienPhoto.value.trim());
+    } catch (erreur) {
+        afficherMessagePhotos("Saisissez une adresse HTTPS valide pour la photo.", true);
+        return;
+    }
+    if (url.protocol !== "https:" || url.username || url.password) {
+        afficherMessagePhotos("Utilisez une adresse HTTPS sans identifiant ni mot de passe.", true);
+        return;
+    }
+    photos.push({type: "lien", nom: `Photo cloud ${photos.length + 1}`, url: url.href});
+    photosModifiees = true;
+    lienPhoto.value = "";
+    afficherMessagePhotos("Lien ajouté. Enregistrez la note pour conserver l’association.");
+    afficherPhotos();
+});
+
+fermerVisionneuse.addEventListener("click", () => visionneuse.close());
+visionneuse.addEventListener("close", () => photoPleinEcran.removeAttribute("src"));
+
 titre.addEventListener("input", () => titre.setCustomValidity(""));
 ajouter.addEventListener("click", () => ouvrirEdition());
 retour.addEventListener("click", demanderRetour);
@@ -280,8 +575,12 @@ window.addEventListener("beforeunload", evenement => {
         evenement.returnValue = "";
     }
 });
-window.addEventListener("online", afficherReseau);
-window.addEventListener("offline", afficherReseau);
+function actualiserReseau() {
+    afficherReseau();
+    if (!vueEdition.hidden) afficherPhotos();
+}
+window.addEventListener("online", actualiserReseau);
+window.addEventListener("offline", actualiserReseau);
 window.addEventListener("focus", () => {
     if (stockagePret && vueEdition.hidden) chargerNotes();
 });

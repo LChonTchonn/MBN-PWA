@@ -38,11 +38,15 @@
         );
         verifier(await lireAncienTexte() === "ancien texte", "La migration a perdu le texte du prototype.");
         verifier((await NotesDB.lister()).length === 0, "La liste initiale devrait être vide.");
-        const premiere = await NotesDB.enregistrer({titre: "Première", categorie: "Travail", contenu: "Texte"}, null);
+        const photos = [{type: "lien", nom: "Photo cloud", url: "https://example.test/photo.jpg"}];
+        const premiere = await NotesDB.enregistrer({titre: "Première", categorie: "Travail", contenu: "Texte", photos}, null);
         const seconde = await NotesDB.enregistrer({titre: "Seconde", categorie: "", contenu: ""}, null);
         verifier(premiere.id !== seconde.id && (await NotesDB.lister()).length === 2, "La création des notes a échoué.");
         const modifiee = await NotesDB.enregistrer({titre: "Modifiée", categorie: "Projet", contenu: "Suite"}, premiere);
         verifier(modifiee.creeLe === premiere.creeLe && modifiee.revision === 2, "La modification a changé la date de création ou la révision.");
+        verifier(modifiee.photos[0].url === photos[0].url, "La modification a perdu l’association de photo existante.");
+        const relue = (await NotesDB.lister()).find(note => note.id === premiere.id);
+        verifier(relue.photos[0].url === photos[0].url, "L’association de photo n’a pas été conservée.");
         let conflit = false;
         try {
             await NotesDB.enregistrer({titre: "Périmée", categorie: "", contenu: ""}, premiere);

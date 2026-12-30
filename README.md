@@ -5,9 +5,17 @@ Application web distincte de l'application Android MBN. Aucun compte, composant 
 ## Utiliser les notes
 
 - **Nouvelle** crée une note. Le titre est obligatoire ; la catégorie et le contenu sont facultatifs. Saisir une catégorie librement ou choisir une catégorie déjà utilisée, puis **Enregistrer**.
-- Toucher une note pour l'ouvrir, la modifier ou la supprimer. La suppression demande confirmation. Les changements ne sont sauvegardés qu'après avoir appuyé sur **Enregistrer** ; un retour avec des modifications demande confirmation.
+- Toucher une note pour l'ouvrir, la modifier ou la supprimer. La suppression demande confirmation. Les changements ne sont sauvegardés qu'après avoir appuyé sur **Enregistrer**, en haut ou dans la barre en bas du formulaire ; un retour avec des modifications demande confirmation.
 - La recherche porte sur le titre et le contenu, sans distinction de casse ou d'accents. La liste peut être filtrée par catégorie et triée par date de création ou de modification, de la plus récente à la plus ancienne ou inversement.
 - Les données du test initial sont conservées dans le stockage local, mais ne sont pas affichées dans la liste des notes.
+
+## Photos et captures d'écran
+
+Dans une note, **Choisir des photos** sélectionne des images et captures existantes. **Prendre une photo** ouvre l'appareil photo ; toucher ensuite **Enregistrer la photo** et choisir son emplacement sur le téléphone. La photo est enregistrée à cet emplacement, pas dans la base de l'application. L'application conserve uniquement une référence. Selon l'appareil, le fichier enregistré peut ne pas apparaître immédiatement dans la galerie : vérifier l'emplacement choisi.
+
+Il faut un navigateur compatible avec la sélection et l'enregistrement de fichiers (notamment Chrome Android 132 ou supérieur), et les règles de l'entreprise doivent l'autoriser. L'accès à un fichier peut devoir être autorisé à nouveau en touchant sa miniature. Une photo déplacée ou supprimée peut devenir inaccessible ; la sélectionner à nouveau si nécessaire. L'enregistrement de la note conserve les associations ; **Retirer** supprime uniquement l'association, jamais le fichier. En cas d'annulation après une prise de vue, une photo déjà enregistrée sur le téléphone reste à son emplacement.
+
+On peut aussi ajouter un **lien HTTPS d'une image cloud**. Un lien direct vers une image permet généralement l'affichage en miniature et en plein écran ; certains liens de partage ou services avec authentification ne le permettent pas. Utiliser alors **Ouvrir le lien**. Ces images nécessitent une connexion ; un message s'affiche hors ligne ou si l'image ne peut pas être chargée. La consultation d'un lien contacte le service distant, qui peut recevoir des informations de connexion. Les liens, y compris leurs éventuels jetons d'accès, sont conservés dans le stockage local : ne pas les publier dans le dépôt. La disponibilité hors ligne d'un fichier local et les autorisations dépendent également du navigateur et du fournisseur de fichiers.
 
 ## Publier une mise à jour sur GitHub Pages
 

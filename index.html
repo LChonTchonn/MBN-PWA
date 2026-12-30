@@ -67,11 +67,41 @@
 
                     <label for="contenu">Contenu</label>
                     <textarea id="contenu" rows="12" placeholder="Votre note…"></textarea>
+                    <section class="photos" aria-labelledby="titre-photos">
+                        <h3 id="titre-photos">Photos et captures</h3>
+                        <p class="aide-photos">Les fichiers restent à leur emplacement. L’accès peut demander une nouvelle autorisation.</p>
+                        <div class="actions-photos">
+                            <button id="ajouter-fichier" class="bouton-secondaire" type="button">Choisir des photos</button>
+                            <button id="prendre-photo" class="bouton-secondaire" type="button">Prendre une photo</button>
+                        </div>
+                        <input id="capture-photo" type="file" accept="image/*" capture="environment" hidden>
+                        <div id="capture-attente" class="capture-attente" hidden>
+                            <p>Photo prise : choisissez son emplacement sur le téléphone pour la rattacher.</p>
+                            <div class="actions-photos">
+                                <button id="sauver-photo" class="bouton-secondaire" type="button">Enregistrer la photo</button>
+                                <button id="abandonner-photo" class="bouton-secondaire" type="button">Abandonner la photo</button>
+                            </div>
+                        </div>
+                        <label for="lien-photo">Lien HTTPS d’une image cloud</label>
+                        <div class="ligne-lien-photo">
+                            <input id="lien-photo" type="text" inputmode="url" placeholder="https://…" autocomplete="off">
+                            <button id="ajouter-lien" class="bouton-secondaire" type="button">Ajouter</button>
+                        </div>
+                        <p id="message-photos" class="message" role="status" aria-live="polite" hidden></p>
+                        <div id="liste-photos" class="liste-photos"></div>
+                    </section>
                     <p id="dates-note" class="dates-note"></p>
                     <button id="supprimer" class="bouton-danger" type="button" hidden>Supprimer la note</button>
+                </div>
+                <div class="barre-edition-bas">
+                    <button id="enregistrer-bas" class="bouton-primaire" type="submit">Enregistrer</button>
                 </div>
             </form>
         </section>
     </main>
+    <dialog id="visionneuse" class="visionneuse" aria-label="Photo en plein écran">
+        <button id="fermer-visionneuse" class="bouton-secondaire" type="button">Fermer</button>
+        <img id="photo-plein-ecran" alt="">
+    </dialog>
 </body>
 </html>
