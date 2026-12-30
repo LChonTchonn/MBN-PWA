@@ -74,7 +74,14 @@
                             <button id="ajouter-fichier" class="bouton-secondaire" type="button">Choisir des photos</button>
                             <button id="prendre-photo" class="bouton-secondaire" type="button">Prendre une photo</button>
                         </div>
-                        <input id="capture-photo" type="file" accept="image/*" capture="environment" hidden>
+                        <div id="appareil-photo" class="appareil-photo" hidden>
+                            <video id="apercu-camera" autoplay playsinline muted aria-label="Aperçu de l’appareil photo"></video>
+                            <p class="aide-photos">Photo limitée à 1 280 pixels sur le plus grand côté pour réduire l’utilisation de mémoire.</p>
+                            <div class="actions-photos">
+                                <button id="declencher-photo" class="bouton-primaire" type="button">Photographier</button>
+                                <button id="fermer-camera" class="bouton-secondaire" type="button">Fermer l’appareil photo</button>
+                            </div>
+                        </div>
                         <div id="capture-attente" class="capture-attente" hidden>
                             <p>Photo prise : choisissez son emplacement sur le téléphone pour la rattacher.</p>
                             <div class="actions-photos">

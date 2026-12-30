@@ -23,7 +23,10 @@ const enregistrerBas = document.getElementById("enregistrer-bas");
 const supprimer = document.getElementById("supprimer");
 const ajouterFichier = document.getElementById("ajouter-fichier");
 const prendrePhoto = document.getElementById("prendre-photo");
-const capturePhoto = document.getElementById("capture-photo");
+const appareilPhoto = document.getElementById("appareil-photo");
+const apercuCamera = document.getElementById("apercu-camera");
+const declencherPhoto = document.getElementById("declencher-photo");
+const fermerCamera = document.getElementById("fermer-camera");
 const captureAttente = document.getElementById("capture-attente");
 const sauverPhoto = document.getElementById("sauver-photo");
 const abandonnerPhoto = document.getElementById("abandonner-photo");
@@ -47,6 +50,9 @@ let photosModifiees = false;
 let captureEnAttente = null;
 let generationPhotos = 0;
 let urlsPhotos = [];
+let fluxCamera = null;
+let generationCamera = 0;
+let captureEnCours = false;
 
 function afficherMessage(texte, erreur = false) {
     message.textContent = texte;
@@ -195,7 +201,7 @@ function valeursFormulaire() {
 function estModifie() {
     if (!initial) return false;
     const actuel = valeursFormulaire();
-    return actuel.titre !== initial.titre || actuel.categorie !== initial.categorie || actuel.contenu !== initial.contenu || photosModifiees || !!captureEnAttente || !!lienPhoto.value.trim();
+    return actuel.titre !== initial.titre || actuel.categorie !== initial.categorie || actuel.contenu !== initial.contenu || photosModifiees || captureEnCours || !!captureEnAttente || !!lienPhoto.value.trim();
 }
 
 function ouvrirEdition(note = null) {
@@ -207,7 +213,6 @@ function ouvrirEdition(note = null) {
     photos = [...(note?.photos || [])];
     photosModifiees = false;
     captureEnAttente = null;
-    capturePhoto.value = "";
     captureAttente.hidden = true;
     lienPhoto.value = "";
     afficherMessagePhotos("");
@@ -229,6 +234,7 @@ function demanderRetour() {
 }
 
 function retourListe() {
+    arreterCamera();
     libererPhotos();
     photos = [];
     captureEnAttente = null;
@@ -244,6 +250,7 @@ function bloquerFormulaire(bloquer) {
     operation = bloquer;
     titre.disabled = categorie.disabled = contenu.disabled = retour.disabled = enregistrer.disabled = enregistrerBas.disabled = supprimer.disabled = bloquer;
     ajouterFichier.disabled = prendrePhoto.disabled = sauverPhoto.disabled = abandonnerPhoto.disabled = lienPhoto.disabled = ajouterLien.disabled = bloquer;
+    declencherPhoto.disabled = fermerCamera.disabled = bloquer;
     listePhotos.querySelectorAll("button, a").forEach(element => {
         if (element.tagName === "BUTTON") element.disabled = bloquer;
         else element.setAttribute("aria-disabled", String(bloquer));
@@ -256,6 +263,10 @@ formulaire.addEventListener("submit", async evenement => {
     if (captureEnAttente) {
         afficherMessagePhotos("Enregistrez ou abandonnez la photo prise avant d’enregistrer la note.", true);
         sauverPhoto.focus();
+        return;
+    }
+    if (captureEnCours) {
+        afficherMessagePhotos("La photo est en cours de préparation. Patientez avant d’enregistrer la note.", true);
         return;
     }
     if (lienPhoto.value.trim()) {
@@ -459,7 +470,17 @@ ajouterFichier.addEventListener("click", async () => {
     }
 });
 
-prendrePhoto.addEventListener("click", () => {
+function arreterCamera() {
+    generationCamera++;
+    captureEnCours = false;
+    if (fluxCamera) fluxCamera.getTracks().forEach(piste => piste.stop());
+    fluxCamera = null;
+    apercuCamera.srcObject = null;
+    appareilPhoto.hidden = true;
+    prendrePhoto.disabled = operation;
+}
+
+prendrePhoto.addEventListener("click", async () => {
     if (operation) return;
     if (!window.showSaveFilePicker) {
         afficherMessagePhotos("L’enregistrement d’une photo sans copie dans l’application n’est pas disponible dans ce navigateur.", true);
@@ -469,21 +490,87 @@ prendrePhoto.addEventListener("click", () => {
         afficherMessagePhotos("Enregistrez ou abandonnez d’abord la photo déjà prise.", true);
         return;
     }
-    capturePhoto.value = "";
-    capturePhoto.click();
-});
-
-capturePhoto.addEventListener("change", () => {
-    const fichier = capturePhoto.files[0];
-    if (!fichier) return;
-    if (!fichier.type.startsWith("image/")) {
-        afficherMessagePhotos("Le fichier sélectionné n’est pas une image.", true);
-        capturePhoto.value = "";
+    if (!navigator.mediaDevices?.getUserMedia) {
+        afficherMessagePhotos("L’appareil photo n’est pas disponible dans ce navigateur. Prenez la photo avec l’application du téléphone, puis choisissez-la ici.", true);
         return;
     }
-    captureEnAttente = fichier;
-    captureAttente.hidden = false;
-    afficherMessagePhotos("Choisissez où enregistrer cette photo avant d’enregistrer la note.");
+    if (fluxCamera) return;
+    const generation = ++generationCamera;
+    prendrePhoto.disabled = true;
+    afficherMessagePhotos("Ouverture de l’appareil photo. Autorisez son utilisation si nécessaire.");
+    try {
+        const flux = await navigator.mediaDevices.getUserMedia({
+            video: {facingMode: {ideal: "environment"}, width: {ideal: 1280}, height: {ideal: 720}},
+            audio: false
+        });
+        if (generation !== generationCamera || vueEdition.hidden) {
+            flux.getTracks().forEach(piste => piste.stop());
+            return;
+        }
+        fluxCamera = flux;
+        flux.getVideoTracks().forEach(piste => piste.addEventListener("ended", () => {
+            if (generation !== generationCamera) return;
+            arreterCamera();
+            afficherMessagePhotos("L’appareil photo s’est arrêté. Réessayez ou prenez la photo avec l’application du téléphone.", true);
+        }));
+        apercuCamera.srcObject = flux;
+        appareilPhoto.hidden = false;
+        await apercuCamera.play();
+        if (generation === generationCamera) afficherMessagePhotos("");
+    } catch (erreur) {
+        if (generation !== generationCamera) return;
+        console.error("Ouverture de l’appareil photo impossible :", erreur);
+        arreterCamera();
+        afficherMessagePhotos("Impossible d’ouvrir l’appareil photo. Vérifiez son autorisation ou prenez la photo avec l’application du téléphone, puis choisissez-la ici.", true);
+    }
+});
+
+declencherPhoto.addEventListener("click", () => {
+    if (operation || !fluxCamera || captureEnCours) return;
+    const largeur = apercuCamera.videoWidth;
+    const hauteur = apercuCamera.videoHeight;
+    if (!largeur || !hauteur) {
+        afficherMessagePhotos("L’appareil photo n’est pas encore prêt. Réessayez dans un instant.", true);
+        return;
+    }
+    const generation = generationCamera;
+    const echelle = Math.min(1, 1280 / Math.max(largeur, hauteur));
+    try {
+        const canevas = document.createElement("canvas");
+        canevas.width = Math.max(1, Math.round(largeur * echelle));
+        canevas.height = Math.max(1, Math.round(hauteur * echelle));
+        const contexte = canevas.getContext("2d");
+        if (!contexte) throw new Error("Contexte graphique indisponible.");
+        contexte.drawImage(apercuCamera, 0, 0, canevas.width, canevas.height);
+        captureEnCours = true;
+        declencherPhoto.disabled = true;
+        canevas.toBlob(blob => {
+            if (generation !== generationCamera) return;
+            captureEnCours = false;
+            declencherPhoto.disabled = operation;
+            if (!blob) {
+                afficherMessagePhotos("Impossible de créer la photo. Réessayez.", true);
+                return;
+            }
+            captureEnAttente = new File([blob], `photo-${Date.now()}.jpg`, {type: "image/jpeg"});
+            captureAttente.hidden = false;
+            arreterCamera();
+            afficherMessagePhotos("Choisissez où enregistrer cette photo avant d’enregistrer la note.");
+        }, "image/jpeg", 0.9);
+    } catch (erreur) {
+        console.error("Prise de photo impossible :", erreur);
+        captureEnCours = false;
+        declencherPhoto.disabled = operation;
+        afficherMessagePhotos("Impossible de prendre la photo. Réessayez ou utilisez l’application photo du téléphone.", true);
+    }
+});
+
+fermerCamera.addEventListener("click", arreterCamera);
+document.addEventListener("visibilitychange", () => {
+    if (document.hidden && fluxCamera) {
+        arreterCamera();
+        afficherMessagePhotos("L’appareil photo a été fermé lorsque l’application est passée en arrière-plan.");
+    }
 });
 
 sauverPhoto.addEventListener("click", async () => {
@@ -505,7 +592,6 @@ sauverPhoto.addEventListener("click", async () => {
         await destination.write(captureEnAttente);
         await destination.close();
         captureEnAttente = null;
-        capturePhoto.value = "";
         captureAttente.hidden = true;
         ajouterPhotosFichiers([fichier]);
     } catch (erreur) {
@@ -519,7 +605,6 @@ sauverPhoto.addEventListener("click", async () => {
 abandonnerPhoto.addEventListener("click", () => {
     if (!captureEnAttente || !window.confirm("Abandonner la photo prise et non enregistrée ?")) return;
     captureEnAttente = null;
-    capturePhoto.value = "";
     captureAttente.hidden = true;
     afficherMessagePhotos("Photo abandonnée.");
 });

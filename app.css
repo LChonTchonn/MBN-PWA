@@ -51,6 +51,8 @@ label { display: block; color: #52657c; font-size: 12px; font-weight: 600; margi
 .photos h3 { margin: 0; color: #164e8a; font-size: 14px; }
 .aide-photos, .capture-attente p { margin: 5px 0 8px; color: #52657c; font-size: 12px; }
 .actions-photos { display: flex; flex-wrap: wrap; gap: 7px; }
+.appareil-photo { margin-top: 10px; }
+.appareil-photo video { display: block; width: 100%; max-height: 45vh; margin-bottom: 8px; background: #101923; object-fit: contain; }
 .capture-attente { margin-top: 10px; padding: 8px; background: #e7eff8; border-radius: 5px; }
 .ligne-lien-photo { display: flex; gap: 7px; }
 .ligne-lien-photo input { min-width: 0; }
