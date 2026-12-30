@@ -2,49 +2,75 @@
 <html lang="fr">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#164e8a">
-    <title>Test mobile hors ligne</title>
+    <title>Mes notes</title>
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
     <link rel="stylesheet" href="./app.css">
+    <script src="./db.js" defer></script>
     <script src="./app.js" defer></script>
 </head>
 <body>
+    <header class="entete">
+        <div class="entete-contenu">
+            <span class="logo" aria-hidden="true">M</span>
+            <div><h1>Mes notes</h1><p>Enregistrées sur cet appareil</p></div>
+            <span id="reseau-statut" class="reseau"></span>
+        </div>
+    </header>
+
     <main>
-        <header>
-            <p class="eyebrow">Prototype de faisabilité</p>
-            <h1>Test mobile hors ligne</h1>
-            <p>Vérifiez que cette page et son stockage fonctionnent sans réseau.</p>
-        </header>
+        <p id="cache-statut" class="information" role="status">Préparation du mode hors ligne…</p>
+        <p id="message" class="message" role="status" aria-live="polite" hidden></p>
 
-        <section aria-labelledby="preparation-titre">
-            <h2 id="preparation-titre">1. Préparation</h2>
-            <p id="cache-statut" role="status">Vérification de la préparation hors ligne…</p>
-            <p id="reseau-statut" class="secondary"></p>
-            <p class="secondary">Vous pouvez ajouter cette page à l’écran d’accueil si votre navigateur et votre entreprise l’autorisent.</p>
-        </section>
-
-        <section aria-labelledby="stockage-titre">
-            <h2 id="stockage-titre">2. Stockage local</h2>
-            <label for="texte-test">Texte de test non sensible</label>
-            <textarea id="texte-test" rows="4" placeholder="Par exemple : essai du 30 décembre" disabled></textarea>
-            <div class="actions">
-                <button id="enregistrer" type="button" disabled>Enregistrer sur ce téléphone</button>
-                <button id="supprimer" type="button" class="secondary-button" disabled>Effacer le test</button>
+        <section id="vue-liste" aria-labelledby="titre-liste">
+            <div class="titre-liste">
+                <h2 id="titre-liste">Notes <span id="compteur" class="compteur"></span></h2>
+                <button id="ajouter" class="bouton-primaire" type="button" disabled><span aria-hidden="true">＋</span> Nouvelle</button>
             </div>
-            <p id="stockage-statut" role="status">Ouverture du stockage local…</p>
+            <div class="filtres">
+                <label for="recherche" class="visuellement-cache">Rechercher dans les notes</label>
+                <input id="recherche" type="search" placeholder="Rechercher dans les notes" autocomplete="off">
+                <div class="ligne-filtres">
+                    <div class="champ-filtre">
+                        <label for="filtre-categorie">Catégorie</label>
+                        <select id="filtre-categorie"><option value="">Toutes</option></select>
+                    </div>
+                    <div class="champ-filtre">
+                        <label for="tri">Trier par</label>
+                        <select id="tri">
+                            <option value="modifieLe">Modification</option>
+                            <option value="creeLe">Création</option>
+                        </select>
+                    </div>
+                    <button id="ordre" class="bouton-ordre" type="button" aria-label="Ordre : plus récentes d’abord" title="Plus récentes d’abord">↓</button>
+                </div>
+            </div>
+            <div id="liste-notes" class="liste-notes" aria-live="polite"></div>
         </section>
 
-        <section aria-labelledby="test-titre">
-            <h2 id="test-titre">3. Essai en mode avion</h2>
-            <ol>
-                <li>Attendez que la préparation hors ligne soit confirmée, puis enregistrez un texte de test.</li>
-                <li>Fermez l’application, activez le mode avion et vérifiez que le Wi-Fi est désactivé.</li>
-                <li>Rouvrez l’application depuis son icône ou depuis un favori. Vérifiez le texte, modifiez-le et enregistrez-le.</li>
-                <li>Fermez et rouvrez l’application, toujours hors ligne, pour vérifier la modification.</li>
-            </ol>
-            <p class="warning">N’utilisez aucune donnée sensible : le stockage du navigateur peut être effacé par l’utilisateur, le système ou les règles de l’entreprise.</p>
+        <section id="vue-edition" aria-labelledby="titre-edition" hidden>
+            <form id="formulaire">
+                <div class="barre-edition">
+                    <button id="retour" class="bouton-secondaire" type="button" aria-label="Retour à la liste">← Retour</button>
+                    <h2 id="titre-edition">Nouvelle note</h2>
+                    <button id="enregistrer" class="bouton-primaire" type="submit">Enregistrer</button>
+                </div>
+                <div class="formulaire-corps">
+                    <label for="titre">Titre <span aria-hidden="true">*</span></label>
+                    <input id="titre" type="text" maxlength="200" required autocomplete="off" placeholder="Titre de la note">
+
+                    <label for="categorie">Catégorie</label>
+                    <input id="categorie" type="text" maxlength="100" list="categories" autocomplete="off" placeholder="Choisir ou saisir une catégorie">
+                    <datalist id="categories"></datalist>
+
+                    <label for="contenu">Contenu</label>
+                    <textarea id="contenu" rows="12" placeholder="Votre note…"></textarea>
+                    <p id="dates-note" class="dates-note"></p>
+                    <button id="supprimer" class="bouton-danger" type="button" hidden>Supprimer la note</button>
+                </div>
+            </form>
         </section>
     </main>
 </body>

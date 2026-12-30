@@ -1,9 +1,10 @@
-const CACHE = "mbn-pwa-prototype-v1";
+const CACHE = "mbn-pwa-prototype-v3";
 const PREFIXE = "mbn-pwa-prototype-";
 const FICHIERS = [
     "./",
     "./index.html",
     "./app.css",
+    "./db.js",
     "./app.js",
     "./manifest.webmanifest",
     "./icons/icon-192.png",
@@ -28,9 +29,11 @@ self.addEventListener("fetch", evenement => {
     if (url.origin !== self.location.origin) return;
     evenement.respondWith((async () => {
         const cache = await caches.open(CACHE);
-        const fichier = evenement.request.mode === "navigate"
-            ? new URL("./index.html", self.registration.scope).href
-            : evenement.request;
+        const accueil = new URL("./index.html", self.registration.scope);
+        const racine = new URL(self.registration.scope);
+        const fichier = evenement.request.mode === "navigate" &&
+            (url.pathname === racine.pathname || url.pathname === accueil.pathname)
+            ? accueil.href : evenement.request;
         const reponse = await cache.match(fichier);
         return reponse || fetch(evenement.request);
     })());

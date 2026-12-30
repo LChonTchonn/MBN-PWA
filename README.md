@@ -1,31 +1,38 @@
-# Prototype mobile hors ligne
+# Mes notes — application mobile hors ligne
 
-Prototype distinct de l'application Android MBN. Aucun compte, composant payant, serveur applicatif ou synchronisation n'est nécessaire. Le texte de test reste dans IndexedDB sur le navigateur utilisé ; aucune donnée saisie n'est envoyée par ce prototype.
+Application web distincte de l'application Android MBN. Aucun compte, composant payant, serveur applicatif ou synchronisation n'est nécessaire. Les notes sont stockées dans IndexedDB sur l'appareil et ne sont pas envoyées par l'application.
 
-## Mettre à disposition sur GitHub Pages
+## Utiliser les notes
 
-Vérifier que l'entreprise autorise l'accès à GitHub Pages et l'utilisation de cette page sur le téléphone. Le site et ses fichiers sont publics : ne mettre dans ce dossier aucune information professionnelle, donnée personnelle ou secret.
+- **Nouvelle** crée une note. Le titre est obligatoire ; la catégorie et le contenu sont facultatifs. Saisir une catégorie librement ou choisir une catégorie déjà utilisée, puis **Enregistrer**.
+- Toucher une note pour l'ouvrir, la modifier ou la supprimer. La suppression demande confirmation. Les changements ne sont sauvegardés qu'après avoir appuyé sur **Enregistrer** ; un retour avec des modifications demande confirmation.
+- La recherche porte sur le titre et le contenu, sans distinction de casse ou d'accents. La liste peut être filtrée par catégorie et triée par date de création ou de modification, de la plus récente à la plus ancienne ou inversement.
+- Les données du test initial sont conservées dans le stockage local, mais ne sont pas affichées dans la liste des notes.
 
-1. Sur GitHub, créer un dépôt public vide dédié au prototype.
-2. Y déposer les fichiers et le dossier `icons` contenus dans ce répertoire, à la racine du dépôt. Ne pas déposer le dossier parent MBN.
-3. Dans les paramètres du dépôt, ouvrir **Pages**, choisir le déploiement depuis une branche, sélectionner la branche contenant les fichiers et le dossier `/ (root)`, puis enregistrer.
-4. Attendre la publication et ouvrir l'adresse HTTPS indiquée par GitHub Pages sur le téléphone. Activer « Enforce HTTPS » si l'option est disponible.
+## Publier une mise à jour sur GitHub Pages
 
-L'accès initial nécessite une connexion et le chargement complet de tous les fichiers. L'adresse GitHub Pages peut rester publique même si les données saisies restent locales. Les règles de l'entreprise peuvent bloquer le site, les applications web ou leur stockage : ce prototype ne les contourne pas.
+Vérifier que l'entreprise autorise l'accès à GitHub Pages et l'utilisation de cette page sur le téléphone. Le site et ses fichiers sont publics : ne placer dans ce dossier aucune information professionnelle, donnée personnelle ou secret.
 
-## Tester sur le téléphone
+1. Dans le dépôt GitHub personnel déjà utilisé pour le prototype, choisir **Add file → Upload files**.
+2. Glisser les fichiers de ce répertoire dans le dépôt, y compris le nouveau fichier `db.js`, le manifeste et le dossier `icons`, puis valider avec **Commit changes**. Les fichiers doivent rester à la racine du dépôt.
+3. Attendre la fin de la publication dans l'onglet **Actions**, puis accéder à la même adresse HTTPS qu'auparavant sur le téléphone.
+4. Laisser l'appareil en ligne pour télécharger la mise à jour. Fermer complètement tous les onglets et l'application installée, puis la rouvrir ; si l'ancien écran reste affiché, renouveler l'opération après quelques instants. Le navigateur peut conserver l'ancienne version tant qu'un ancien onglet reste ouvert.
+5. Attendre l'apparition de **Mes notes** et le message indiquant que l'application est disponible hors ligne avant de couper le réseau.
 
-1. Ouvrir la page HTTPS dans le navigateur autorisé et attendre le message « Prêt pour le test hors ligne ».
-2. Saisir un texte **non sensible** et appuyer sur **Enregistrer sur ce téléphone**. Attendre la confirmation.
-3. Si disponible, utiliser le menu du navigateur pour ajouter la page à l'écran d'accueil. Sinon, créer un favori si cela est autorisé.
-4. Fermer l'application et le navigateur, activer le mode avion et vérifier que le Wi-Fi est désactivé.
-5. Rouvrir l'application depuis l'icône ou le favori, vérifier le texte, le modifier et enregistrer. Fermer et rouvrir encore en mode avion pour vérifier la persistance.
-6. Après l'essai, réactiver le réseau et effacer le texte avec le bouton prévu.
+Ne pas supprimer les données du site ni désinstaller l'application pour forcer la mise à jour : cela pourrait effacer les données locales.
 
-Si une étape échoue, relever le message, le nom du navigateur et l'étape concernée. L'indicateur « en ligne » du navigateur n'est pas une preuve d'accès Internet.
+## Vérifier hors ligne
 
-Le navigateur, le système ou la gestion de l'appareil peuvent effacer le stockage et le cache. Une future application devra prévoir une sauvegarde adaptée et autorisée. Un changement de navigateur, de profil ou d'adresse du site ne retrouve pas automatiquement les données locales. La synchronisation éventuelle n'est pas incluse.
+Créer et enregistrer une note non sensible. Fermer l'application, activer le mode avion et vérifier que le Wi-Fi est désactivé. Rouvrir l'application, retrouver et modifier la note, l'enregistrer, puis fermer et rouvrir encore en mode avion pour vérifier la persistance.
 
-## Mise à jour
+L'accès initial et le téléchargement d'une mise à jour nécessitent une connexion. Le message « En ligne » reflète seulement l'indication du navigateur, sans garantir l'accès à Internet. Les règles de l'entreprise peuvent bloquer le site, les applications web ou leur stockage : l'application ne les contourne pas.
 
-En cas de modification des fichiers, changer la version du nom `CACHE` dans `sw.js` avant de republier. Un accès réseau sera nécessaire pour télécharger la nouvelle version. Le mode privé est déconseillé : ses données peuvent disparaître à la fermeture.
+## Limites de stockage
+
+Le navigateur, le système ou la gestion de l'appareil peuvent effacer le stockage et le cache. Il n'y a pas encore de sauvegarde ni de synchronisation : une perte, réinitialisation ou suppression des données du navigateur peut donc supprimer les notes. Ne pas utiliser l'application comme unique emplacement d'informations importantes. Un changement de navigateur, de profil ou d'adresse du site ne retrouve pas automatiquement les données locales. Le mode privé est déconseillé.
+
+## Développement
+
+En cas de modification des fichiers, changer la version du nom `CACHE` dans `sw.js` et inclure toute nouvelle ressource dans sa liste avant de republier. Un accès réseau sera nécessaire pour télécharger la nouvelle version.
+
+Les tests du stockage se lancent en ouvrant `tests/notes-db.test.html` depuis un serveur web local. Ils utilisent une base temporaire distincte et vérifient la migration, les opérations et les conflits de modification.

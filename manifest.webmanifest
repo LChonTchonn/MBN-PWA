@@ -1,7 +1,7 @@
 {
-    "name": "Test mobile hors ligne",
-    "short_name": "Test hors ligne",
-    "description": "Prototype de vérification du fonctionnement hors ligne et du stockage local.",
+    "name": "Mes notes",
+    "short_name": "Mes notes",
+    "description": "Prise de notes locale utilisable hors ligne.",
     "start_url": "./",
     "scope": "./",
     "display": "standalone",
