@@ -1,6 +1,6 @@
-# Mes notes — application mobile hors ligne
+# Notes et tâches — application mobile hors ligne
 
-Application web distincte de l'application Android MBN. Aucun compte, composant payant, serveur applicatif ou synchronisation n'est nécessaire. Les notes sont stockées dans IndexedDB sur l'appareil et ne sont pas envoyées par l'application.
+Application web distincte de l'application Android MBN. Aucun compte, composant payant, serveur applicatif ou synchronisation n'est nécessaire. Les notes et les tâches sont stockées dans IndexedDB sur l'appareil et ne sont pas envoyées par l'application. La barre en bas permet de passer entre **Notes** et **Tâches**.
 
 ## Utiliser les notes
 
@@ -8,6 +8,14 @@ Application web distincte de l'application Android MBN. Aucun compte, composant 
 - Toucher une note pour l'ouvrir, la modifier ou la supprimer. La suppression demande confirmation. Les changements ne sont sauvegardés qu'après avoir appuyé sur **Enregistrer**, en haut ou dans la barre en bas du formulaire ; un retour avec des modifications demande confirmation.
 - La recherche porte sur le titre et le contenu, sans distinction de casse ou d'accents. La liste peut être filtrée par catégorie et triée par date de création ou de modification, de la plus récente à la plus ancienne ou inversement.
 - Les données du test initial sont conservées dans le stockage local, mais ne sont pas affichées dans la liste des notes.
+
+## Utiliser les tâches
+
+Dans **Tâches**, créer, ouvrir, modifier ou supprimer une tâche. Le titre est obligatoire ; la catégorie, les dates et la description sont facultatives. Les dates et heures correspondent à l'heure locale saisie ; la fin ne peut pas précéder le début. Le statut, la priorité et la progression sont modifiables indépendamment. Les modifications doivent être enregistrées et la suppression demande confirmation.
+
+La recherche porte sur le titre et la description ; on peut filtrer par catégorie et trier par date de création ou de modification, dans les deux sens. **Masquer les tâches terminées** est activé à chaque ouverture de l'application : décocher pour les afficher. Ce filtre et les autres filtres s'appliquent à la liste comme au calendrier.
+
+Le calendrier s'ouvre sur le mois en cours. Les pastilles indiquent les jours concernés par les tâches filtrées ; toucher un jour affiche les tâches correspondantes. Une tâche avec début et fin apparaît sur tous les jours compris entre ces dates ; si une seule date est renseignée, elle apparaît ce jour-là. Les tâches sans date restent visibles dans la liste.
 
 ## Photos et captures d'écran
 
@@ -25,7 +33,7 @@ Vérifier que l'entreprise autorise l'accès à GitHub Pages et l'utilisation de
 2. Glisser les fichiers de ce répertoire dans le dépôt, y compris le nouveau fichier `db.js`, le manifeste et le dossier `icons`, puis valider avec **Commit changes**. Les fichiers doivent rester à la racine du dépôt.
 3. Attendre la fin de la publication dans l'onglet **Actions**, puis accéder à la même adresse HTTPS qu'auparavant sur le téléphone.
 4. Laisser l'appareil en ligne pour télécharger la mise à jour. Fermer complètement tous les onglets et l'application installée, puis la rouvrir ; si l'ancien écran reste affiché, renouveler l'opération après quelques instants. Le navigateur peut conserver l'ancienne version tant qu'un ancien onglet reste ouvert.
-5. Attendre l'apparition de **Mes notes** et le message indiquant que l'application est disponible hors ligne avant de couper le réseau.
+5. Attendre l'apparition de **Notes et tâches** et le message indiquant que l'application est disponible hors ligne avant de couper le réseau.
 
 Ne pas supprimer les données du site ni désinstaller l'application pour forcer la mise à jour : cela pourrait effacer les données locales.
 
@@ -37,10 +45,10 @@ L'accès initial et le téléchargement d'une mise à jour nécessitent une conn
 
 ## Limites de stockage
 
-Le navigateur, le système ou la gestion de l'appareil peuvent effacer le stockage et le cache. Il n'y a pas encore de sauvegarde ni de synchronisation : une perte, réinitialisation ou suppression des données du navigateur peut donc supprimer les notes. Ne pas utiliser l'application comme unique emplacement d'informations importantes. Un changement de navigateur, de profil ou d'adresse du site ne retrouve pas automatiquement les données locales. Le mode privé est déconseillé.
+Le navigateur, le système ou la gestion de l'appareil peuvent effacer le stockage et le cache. Il n'y a pas encore de sauvegarde ni de synchronisation : une perte, réinitialisation ou suppression des données du navigateur peut donc supprimer les notes et les tâches. Ne pas utiliser l'application comme unique emplacement d'informations importantes. Un changement de navigateur, de profil ou d'adresse du site ne retrouve pas automatiquement les données locales. Le mode privé est déconseillé.
 
 ## Développement
 
 En cas de modification des fichiers, changer la version du nom `CACHE` dans `sw.js` et inclure toute nouvelle ressource dans sa liste avant de republier. Un accès réseau sera nécessaire pour télécharger la nouvelle version.
 
-Les tests du stockage se lancent en ouvrant `tests/notes-db.test.html` depuis un serveur web local. Ils utilisent une base temporaire distincte et vérifient la migration, les opérations et les conflits de modification.
+Les tests du stockage se lancent en ouvrant `tests/notes-db.test.html` depuis un serveur web local. Ils utilisent une base temporaire distincte et vérifient la migration, les opérations sur les notes et les tâches et les conflits de modification.

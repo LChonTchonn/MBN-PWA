@@ -4,18 +4,19 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#164e8a">
-    <title>Mes notes</title>
+    <title>Mes notes et tâches</title>
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
     <link rel="stylesheet" href="./app.css">
     <script src="./db.js" defer></script>
     <script src="./app.js" defer></script>
+    <script src="./taches.js" defer></script>
 </head>
 <body>
     <header class="entete">
         <div class="entete-contenu">
             <span class="logo" aria-hidden="true">M</span>
-            <div><h1>Mes notes</h1><p>Enregistrées sur cet appareil</p></div>
+            <div><h1>Notes et tâches</h1><p>Enregistrées sur cet appareil</p></div>
             <span id="reseau-statut" class="reseau"></span>
         </div>
     </header>
@@ -105,7 +106,96 @@
                 </div>
             </form>
         </section>
+
+        <section id="vue-taches" aria-labelledby="titre-taches" hidden>
+            <div class="titre-liste">
+                <h2 id="titre-taches">Tâches <span id="compteur-taches" class="compteur"></span></h2>
+                <button id="ajouter-tache" class="bouton-primaire" type="button" disabled><span aria-hidden="true">＋</span> Nouvelle</button>
+            </div>
+            <div class="filtres">
+                <label for="recherche-taches" class="visuellement-cache">Rechercher dans les tâches</label>
+                <input id="recherche-taches" type="search" placeholder="Rechercher dans les tâches" autocomplete="off">
+                <div class="ligne-filtres">
+                    <div class="champ-filtre">
+                        <label for="filtre-categorie-taches">Catégorie</label>
+                        <select id="filtre-categorie-taches"><option value="">Toutes</option></select>
+                    </div>
+                    <div class="champ-filtre">
+                        <label for="tri-taches">Trier par</label>
+                        <select id="tri-taches">
+                            <option value="modifieLe">Modification</option>
+                            <option value="creeLe">Création</option>
+                        </select>
+                    </div>
+                    <button id="ordre-taches" class="bouton-ordre" type="button" aria-label="Ordre : plus récentes d’abord" title="Plus récentes d’abord">↓</button>
+                </div>
+                <label class="filtre-terminees" for="masquer-terminees">
+                    <input id="masquer-terminees" type="checkbox" checked>
+                    Masquer les tâches terminées
+                </label>
+            </div>
+            <div class="choix-vue" role="group" aria-label="Présentation des tâches">
+                <button id="taches-liste" type="button" aria-pressed="true">Liste</button>
+                <button id="taches-calendrier" type="button" aria-pressed="false">Calendrier</button>
+            </div>
+            <div id="calendrier-taches" class="calendrier" hidden>
+                <div class="calendrier-entete">
+                    <button id="mois-precedent" class="bouton-secondaire" type="button" aria-label="Mois précédent">‹</button>
+                    <h3 id="mois-calendrier"></h3>
+                    <button id="mois-suivant" class="bouton-secondaire" type="button" aria-label="Mois suivant">›</button>
+                </div>
+                <div class="jours-semaine" aria-hidden="true"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+                <div id="jours-calendrier" class="jours-calendrier"></div>
+                <h3 id="jour-selectionne" class="jour-selectionne"></h3>
+            </div>
+            <div id="liste-taches" class="liste-notes" aria-live="polite"></div>
+        </section>
+
+        <section id="edition-tache" aria-labelledby="titre-edition-tache" hidden>
+            <form id="formulaire-tache">
+                <div class="barre-edition">
+                    <button id="retour-tache" class="bouton-secondaire" type="button" aria-label="Retour aux tâches">← Retour</button>
+                    <h2 id="titre-edition-tache">Nouvelle tâche</h2>
+                    <button class="bouton-primaire" type="submit">Enregistrer</button>
+                </div>
+                <div class="formulaire-corps">
+                    <label for="titre-tache">Titre <span aria-hidden="true">*</span></label>
+                    <input id="titre-tache" type="text" maxlength="200" required autocomplete="off" placeholder="Titre de la tâche">
+                    <label for="categorie-tache">Catégorie</label>
+                    <input id="categorie-tache" type="text" maxlength="100" list="categories-taches" autocomplete="off" placeholder="Choisir ou saisir une catégorie">
+                    <datalist id="categories-taches"></datalist>
+                    <label for="debut-tache">Début (facultatif)</label>
+                    <input id="debut-tache" type="datetime-local">
+                    <label for="fin-tache">Fin (facultative)</label>
+                    <input id="fin-tache" type="datetime-local">
+                    <label for="statut-tache">Statut</label>
+                    <select id="statut-tache">
+                        <option value="a_faire">À faire</option>
+                        <option value="en_cours">En cours</option>
+                        <option value="terminee">Terminée</option>
+                        <option value="annulee">Annulée</option>
+                    </select>
+                    <label for="priorite-tache">Priorité</label>
+                    <select id="priorite-tache">
+                        <option value="basse">Basse</option>
+                        <option value="normale" selected>Normale</option>
+                        <option value="haute">Haute</option>
+                    </select>
+                    <label for="progression-tache">Progression (%)</label>
+                    <input id="progression-tache" type="number" min="0" max="100" step="1" value="0" required inputmode="numeric">
+                    <label for="description-tache">Description</label>
+                    <textarea id="description-tache" rows="8" placeholder="Description de la tâche…"></textarea>
+                    <p id="dates-tache" class="dates-note"></p>
+                    <button id="supprimer-tache" class="bouton-danger" type="button" hidden>Supprimer la tâche</button>
+                </div>
+                <div class="barre-edition-bas"><button class="bouton-primaire" type="submit">Enregistrer</button></div>
+            </form>
+        </section>
     </main>
+    <nav id="navigation-principale" class="navigation-principale" aria-label="Navigation principale">
+        <button id="nav-notes" type="button" aria-current="page">Notes</button>
+        <button id="nav-taches" type="button" disabled>Tâches</button>
+    </nav>
     <dialog id="visionneuse" class="visionneuse" aria-label="Photo en plein écran">
         <button id="fermer-visionneuse" class="bouton-secondaire" type="button">Fermer</button>
         <img id="photo-plein-ecran" alt="">

@@ -37,6 +37,9 @@ const listePhotos = document.getElementById("liste-photos");
 const visionneuse = document.getElementById("visionneuse");
 const photoPleinEcran = document.getElementById("photo-plein-ecran");
 const fermerVisionneuse = document.getElementById("fermer-visionneuse");
+const navigation = document.getElementById("navigation-principale");
+const navNotes = document.getElementById("nav-notes");
+const navTaches = document.getElementById("nav-taches");
 
 let notes = [];
 let originale = null;
@@ -226,6 +229,7 @@ function ouvrirEdition(note = null) {
     history.pushState({noteEdition: true}, "", location.href);
     vueListe.hidden = true;
     vueEdition.hidden = false;
+    navigation.hidden = true;
     titre.focus();
 }
 
@@ -242,6 +246,7 @@ function retourListe() {
     originale = null;
     vueEdition.hidden = true;
     vueListe.hidden = false;
+    navigation.hidden = false;
     chargerNotes();
     ajouter.focus();
 }
@@ -670,6 +675,24 @@ window.addEventListener("focus", () => {
     if (stockagePret && vueEdition.hidden) chargerNotes();
 });
 
+navNotes.addEventListener("click", () => {
+    if (!vueEdition.hidden || Taches.estEdition()) return;
+    Taches.masquer();
+    vueListe.hidden = false;
+    navNotes.setAttribute("aria-current", "page");
+    navTaches.removeAttribute("aria-current");
+    afficherMessage("");
+    if (stockagePret) chargerNotes();
+});
+navTaches.addEventListener("click", () => {
+    if (!vueEdition.hidden || Taches.estEdition() || !stockagePret) return;
+    vueListe.hidden = true;
+    navNotes.removeAttribute("aria-current");
+    navTaches.setAttribute("aria-current", "page");
+    afficherMessage("");
+    Taches.afficher();
+});
+
 afficherReseau();
 preparerHorsLigne();
 NotesDB.ouvrir(
@@ -677,11 +700,15 @@ NotesDB.ouvrir(
     () => {
         stockagePret = false;
         ajouter.disabled = true;
+        navTaches.disabled = true;
+        Taches.invaliderStockage();
         afficherMessage("Le stockage a changé dans un autre onglet. Copiez votre saisie si nécessaire, puis rechargez.", true);
     }
 ).then(async () => {
     stockagePret = true;
     ajouter.disabled = false;
+    navTaches.disabled = false;
+    Taches.demarrer();
     afficherMessage("");
     await chargerNotes();
 }).catch(signalerErreur);

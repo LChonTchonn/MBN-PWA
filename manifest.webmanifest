@@ -1,7 +1,7 @@
 {
-    "name": "Mes notes",
-    "short_name": "Mes notes",
-    "description": "Prise de notes locale utilisable hors ligne.",
+    "name": "Mes notes et tâches",
+    "short_name": "Notes et tâches",
+    "description": "Notes et tâches locales utilisables hors ligne.",
     "start_url": "./",
     "scope": "./",
     "display": "standalone",

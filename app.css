@@ -15,7 +15,7 @@ body { margin: 0; }
 h1 { margin: 0; font-size: 18px; line-height: 1.2; }
 .entete p { margin: 2px 0 0; color: #d7e7f8; font-size: 11px; }
 .reseau { margin-left: auto; font-size: 11px; white-space: nowrap; color: #e8f3ff; }
-main { max-width: 680px; margin: auto; padding: 10px 12px 24px; }
+main { max-width: 680px; margin: auto; padding: 10px 12px calc(88px + env(safe-area-inset-bottom, 0px)); }
 h2 { color: #164e8a; font-size: 16px; margin: 0; }
 .information { margin: 0 0 8px; color: #4b617a; font-size: 12px; }
 .message { margin: 0 0 8px; padding: 9px 10px; border-radius: 5px; background: #e0efff; color: #164e8a; font-size: 13px; overflow-wrap: anywhere; }
@@ -47,6 +47,32 @@ label { display: block; color: #52657c; font-size: 12px; font-weight: 600; margi
 .categorie { color: #164e8a; background: #e7eff8; border-radius: 4px; padding: 2px 6px; overflow-wrap: anywhere; }
 .vide { padding: 24px 12px; color: #52657c; text-align: center; background: #fff; border: 1px dashed #c0cede; border-radius: 6px; }
 .dates-note { font-size: 12px; color: #5b6b82; margin: 10px 0 0; }
+.navigation-principale { position: fixed; bottom: 0; left: 0; right: 0; display: flex; justify-content: center; padding: 4px 12px calc(4px + env(safe-area-inset-bottom, 0px)); background: white; border-top: 1px solid #c8d8e9; z-index: 2; }
+.navigation-principale button { flex: 1; max-width: 340px; border: 0; background: transparent; color: #52657c; }
+.navigation-principale button[aria-current="page"] { color: #164e8a; background: #e7eff8; }
+.filtre-terminees { display: flex; align-items: center; min-height: 44px; gap: 8px; margin: 4px 0 0; color: #17283e; font-size: 13px; }
+.filtre-terminees input { width: 20px; min-height: 20px; height: 20px; margin: 0; accent-color: #164e8a; }
+.choix-vue { display: flex; margin-top: 9px; border: 1px solid #b8cadd; border-radius: 5px; overflow: hidden; }
+.choix-vue button { flex: 1; border: 0; border-radius: 0; background: white; color: #164e8a; }
+.choix-vue button[aria-pressed="true"] { background: #164e8a; color: white; }
+.tache-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: 6px 0; font-size: 12px; }
+.tache-periode { margin: 4px 0; color: #52657c; font-size: 12px; overflow-wrap: anywhere; }
+.statut-tache { padding: 2px 6px; border-radius: 4px; background: #e7eff8; color: #164e8a; }
+.statut-tache.en_cours { background: #fff1d2; color: #775000; }
+.statut-tache.terminee { background: #ddf3e5; color: #14613a; }
+.statut-tache.annulee { background: #ebedf0; color: #505c69; }
+.priorite-haute { color: #a52c25; font-weight: 700; }
+.calendrier { margin-top: 9px; padding: 8px; background: white; border: 1px solid #d5e0ec; border-radius: 6px; }
+.calendrier-entete { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.calendrier-entete h3, .jour-selectionne { margin: 0; color: #164e8a; font-size: 14px; text-transform: capitalize; }
+.calendrier-entete button { width: 44px; padding: 4px; font-size: 20px; }
+.jours-semaine, .jours-calendrier { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; text-align: center; }
+.jours-semaine { color: #52657c; font-size: 12px; font-weight: 700; margin: 8px 0 3px; }
+.jour-calendrier { position: relative; min-width: 0; min-height: 44px; padding: 3px 1px 9px; border: 1px solid transparent; background: white; color: #17283e; font-weight: 400; }
+.jour-calendrier.aujourdhui { border-color: #6c98c5; }
+.jour-calendrier[aria-pressed="true"] { background: #e7eff8; color: #164e8a; font-weight: 700; }
+.jour-calendrier.avec-taches::after { content: ""; position: absolute; bottom: 4px; left: calc(50% - 3px); width: 6px; height: 6px; border-radius: 50%; background: #164e8a; }
+.jour-selectionne { margin: 10px 2px 2px; }
 .photos { border-top: 1px solid #d5e0ec; margin-top: 16px; padding-top: 12px; }
 .photos h3 { margin: 0; color: #164e8a; font-size: 14px; }
 .aide-photos, .capture-attente p { margin: 5px 0 8px; color: #52657c; font-size: 12px; }
