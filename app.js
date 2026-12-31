@@ -685,13 +685,24 @@ navNotes.addEventListener("click", () => {
     afficherMessage("");
     if (stockagePret) chargerNotes();
 });
-navTaches.addEventListener("click", () => {
+function ouvrirTaches(alerte = "") {
     if (!vueEdition.hidden || Taches.estEdition() || !stockagePret) return;
     vueListe.hidden = true;
     navNotes.removeAttribute("aria-current");
     navTaches.setAttribute("aria-current", "page");
     afficherMessage("");
-    Taches.afficher();
+    Taches.afficher(alerte);
+}
+navTaches.addEventListener("click", () => ouvrirTaches());
+[["indicateur-retard", "enRetard"], ["indicateur-aujourdhui", "aujourdhui"]].forEach(([id, alerte]) => {
+    document.getElementById(id).addEventListener("click", () => {
+        if (!vueEdition.hidden || Taches.estEdition()) {
+            window.alert("Enregistrez ou quittez le formulaire avant d’afficher ces tâches.");
+            return;
+        }
+        ouvrirTaches(alerte);
+        window.scrollTo(0, 0);
+    });
 });
 
 afficherReseau();

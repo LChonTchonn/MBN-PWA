@@ -17,7 +17,11 @@ La recherche porte sur le titre et la description ; on peut filtrer par catégor
 
 Le calendrier s'ouvre sur le mois en cours. Les pastilles indiquent les jours concernés par les tâches filtrées ; toucher un jour affiche les tâches correspondantes. Une tâche avec début et fin apparaît sur tous les jours compris entre ces dates ; si une seule date est renseignée, elle apparaît ce jour-là. Les tâches sans date restent visibles dans la liste.
 
-Sur les cartes des tâches non terminées et non annulées, **En retard** apparaît lorsque la date et l'heure de fin sont dépassées ; **Aujourd'hui** apparaît lorsque la date de début est celle du jour local. Les deux peuvent apparaître ensemble. Ces signalements sont calculés localement, même hors connexion. Ils sont actualisés pendant l'affichage des tâches (au plus toutes les 30 secondes) et au retour dans l'application.
+Le bandeau en haut de l'application, visible aussi depuis les notes, affiche le **nombre de tâches en retard** et le **nombre de tâches prévues aujourd'hui**. Ces totaux portent sur toutes les tâches, quels que soient les filtres ; une tâche en retard qui commence aujourd'hui est comptée dans les deux.
+
+Toucher un compteur différent de zéro affiche la liste des tâches concernées, en effaçant la recherche et le filtre de catégorie. **Tout afficher** (ou l'onglet **Tâches**) revient à la liste complète. Depuis un formulaire ouvert, il faut d'abord l'enregistrer ou le quitter.
+
+Sur les cartes des tâches non terminées et non annulées, **En retard** apparaît lorsque la date et l'heure de fin sont dépassées ; **Aujourd'hui** apparaît lorsque la date de début est celle du jour local. Les deux peuvent apparaître ensemble. Ces signalements sont calculés localement, même hors connexion. Les signalements et les compteurs sont actualisés à l'ouverture, après chaque enregistrement ou suppression d'une tâche, au retour dans l'application et toutes les 30 secondes tant qu'elle est affichée.
 
 L'application ne programme pas de notification Android quotidienne à 3 h : une application web ne peut pas garantir son exécution à cette heure lorsqu'elle est fermée et hors ligne. Les signalements sont visibles dans l'application, pas dans les notifications du téléphone.
 

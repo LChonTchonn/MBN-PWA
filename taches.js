@@ -48,6 +48,9 @@ window.Taches = (() => {
     let vueCalendrier = false;
     let numeroChargement = 0;
     let cartesAffichees = [];
+    let alerte = "";
+    let selectionAffichee = "";
+    const libellesAlertes = {enRetard: "en retard", aujourdhui: "prévues aujourd’hui"};
     const dateLocale = SignalementsTaches.dateLocale;
     const maintenant = new Date();
     let mois = new Date(maintenant.getFullYear(), maintenant.getMonth(), 1);
@@ -122,7 +125,9 @@ window.Taches = (() => {
         return taches.filter(tache => {
             const categorieCorrespond = !filtre || (filtre === "sans" ? !tache.categorie : tache.categorie === filtre.slice(4));
             const texteCorrespond = !terme || normaliser(tache.titre).includes(terme) || normaliser(tache.description).includes(terme);
-            return categorieCorrespond && texteCorrespond && (!masquerTerminees.checked || tache.statut !== "terminee");
+            const alerteCorrespond = !alerte || SignalementsTaches.calculer(tache, new Date())[alerte];
+            return categorieCorrespond && texteCorrespond && alerteCorrespond &&
+                (!masquerTerminees.checked || tache.statut !== "terminee");
         }).sort((a, b) => {
             const difference = a[tri.value] - b[tri.value] || a.id - b.id;
             return descendant ? -difference : difference;
@@ -213,6 +218,9 @@ window.Taches = (() => {
     function afficher() {
         cartesAffichees = [];
         const resultat = tachesFiltrees();
+        selectionAffichee = resultat.map(tache => tache.id).join();
+        element("bandeau-alerte").hidden = !alerte;
+        element("texte-alerte").textContent = alerte ? `Tâches ${libellesAlertes[alerte]}` : "";
         compteur.textContent = `(${resultat.length}${resultat.length !== taches.length ? ` / ${taches.length}` : ""})`;
         boutonListe.setAttribute("aria-pressed", String(!vueCalendrier));
         boutonCalendrier.setAttribute("aria-pressed", String(vueCalendrier));
@@ -224,16 +232,38 @@ window.Taches = (() => {
             const vide = document.createElement("p");
             vide.className = "vide";
             vide.textContent = vueCalendrier ? "Aucune tâche pour ce jour avec les filtres actuels." :
+                alerte && !recherche.value.trim() && !filtreCategorie.value ? `Aucune tâche ${libellesAlertes[alerte]}.` :
                 taches.length ? "Aucune tâche ne correspond aux filtres." : "Aucune tâche pour le moment. Créez votre première tâche.";
             liste.appendChild(vide);
-            return;
         }
         visibles.forEach(tache => liste.appendChild(creerCarte(tache)));
         actualiserSignalements();
     }
 
+    // Les compteurs portent sur toutes les tâches, quels que soient les filtres de la liste.
+    function actualiserCompteurs(maintenant) {
+        const total = SignalementsTaches.compter(taches, maintenant);
+        const remplir = (id, nombre, libelle) => {
+            const indicateur = element(id);
+            indicateur.textContent = `${nombre} tâche${nombre > 1 ? "s" : ""} ${libelle}`;
+            indicateur.classList.toggle("nul", nombre === 0);
+            indicateur.disabled = nombre === 0;
+        };
+        remplir("indicateur-retard", total.enRetard, "en retard");
+        remplir("indicateur-aujourdhui", total.aujourdhui, "aujourd’hui");
+        element("indicateur-retard").setAttribute("aria-pressed", String(!vue.hidden && alerte === "enRetard"));
+        element("indicateur-aujourdhui").setAttribute("aria-pressed", String(!vue.hidden && alerte === "aujourdhui"));
+        element("indicateurs-taches").hidden = false;
+    }
+
     function actualiserSignalements() {
         const maintenant = new Date();
+        actualiserCompteurs(maintenant);
+        // Une échéance ou un changement de jour peut modifier la liste filtrée par alerte.
+        if (alerte && tachesFiltrees().map(tache => tache.id).join() !== selectionAffichee) {
+            afficher();
+            return;
+        }
         cartesAffichees.forEach(({tache, retard, aujourdhui}) => {
             const signalements = SignalementsTaches.calculer(tache, maintenant);
             retard.hidden = !signalements.enRetard;
@@ -418,6 +448,7 @@ window.Taches = (() => {
         });
     });
     ajouter.addEventListener("click", () => ouvrirEdition());
+    element("effacer-alerte").addEventListener("click", () => { alerte = ""; afficher(); });
     retour.addEventListener("click", () => { if (!edition.hidden && !operation) history.back(); });
     recherche.addEventListener("input", afficher);
     filtreCategorie.addEventListener("change", afficher);
@@ -455,20 +486,38 @@ window.Taches = (() => {
         }
     });
     window.addEventListener("focus", () => {
-        if (pret && !vue.hidden && edition.hidden) charger();
+        if (pret) charger();
     });
     document.addEventListener("visibilitychange", () => {
-        if (!document.hidden && pret && !vue.hidden && edition.hidden) charger();
+        if (!document.hidden && pret) charger();
     });
     window.setInterval(() => {
-        if (!document.hidden && pret && !vue.hidden && edition.hidden) actualiserSignalements();
+        if (!document.hidden && pret) actualiserSignalements();
     }, 30000);
 
     return {
-        demarrer() { pret = true; ajouter.disabled = false; },
-        invaliderStockage() { pret = false; ajouter.disabled = true; if (!edition.hidden) bloquer(false); },
-        afficher() { vue.hidden = false; if (pret) charger(); },
-        masquer() { vue.hidden = true; },
+        demarrer() { pret = true; ajouter.disabled = false; charger(); },
+        invaliderStockage() {
+            pret = false;
+            ajouter.disabled = true;
+            element("indicateurs-taches").hidden = true;
+            if (!edition.hidden) bloquer(false);
+        },
+        afficher(nouvelleAlerte = "") {
+            vue.hidden = false;
+            alerte = nouvelleAlerte;
+            if (alerte) {
+                recherche.value = "";
+                filtreCategorie.value = "";
+                vueCalendrier = false;
+            }
+            if (pret) charger();
+        },
+        masquer() {
+            vue.hidden = true;
+            alerte = "";
+            if (pret) afficher();
+        },
         estEdition() { return !edition.hidden; }
     };
 })();

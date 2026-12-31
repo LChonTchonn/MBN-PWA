@@ -1,4 +1,4 @@
-const CACHE = "mbn-pwa-prototype-v10";
+const CACHE = "mbn-pwa-prototype-v12";
 const PREFIXE = "mbn-pwa-prototype-";
 const FICHIERS = [
     "./",

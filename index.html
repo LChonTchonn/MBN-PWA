@@ -20,6 +20,10 @@
             <div><h1>Notes et tâches</h1><p>Enregistrées sur cet appareil</p></div>
             <span id="reseau-statut" class="reseau"></span>
         </div>
+        <div id="indicateurs-taches" class="indicateurs" role="group" aria-label="Alertes des tâches" hidden>
+            <button id="indicateur-retard" class="indicateur indicateur-retard" type="button"></button>
+            <button id="indicateur-aujourdhui" class="indicateur indicateur-aujourdhui" type="button"></button>
+        </div>
     </header>
 
     <main>
@@ -112,6 +116,10 @@
             <div class="titre-liste">
                 <h2 id="titre-taches">Tâches <span id="compteur-taches" class="compteur"></span></h2>
                 <button id="ajouter-tache" class="bouton-primaire" type="button" disabled><span aria-hidden="true">＋</span> Nouvelle</button>
+            </div>
+            <div id="bandeau-alerte" class="bandeau-alerte" hidden>
+                <span id="texte-alerte" role="status"></span>
+                <button id="effacer-alerte" class="bouton-secondaire" type="button">Tout afficher</button>
             </div>
             <div class="filtres">
                 <label for="recherche-taches" class="visuellement-cache">Rechercher dans les tâches</label>

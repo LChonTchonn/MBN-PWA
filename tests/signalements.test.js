@@ -21,6 +21,8 @@
     const tache = {debut: "2026-12-31T23:59", fin: "2027-01-01T00:00", statut: "a_faire"};
     const apresMinuit = SignalementsTaches.calculer(tache, new Date(2027, 0, 1, 0, 0, 1));
     if (!apresMinuit.enRetard || apresMinuit.aujourdhui) erreurs.push("passage de minuit et de l'année");
-    resultat.textContent = erreurs.length ? `ÉCHEC : ${erreurs.join(", ")}` : `${cas.length + 1} tests réussis.`;
+    const total = SignalementsTaches.compter(cas.map(([, element]) => element), maintenant);
+    if (total.enRetard !== 3 || total.aujourdhui !== 4) erreurs.push("compteurs globaux");
+    resultat.textContent = erreurs.length ? `ÉCHEC : ${erreurs.join(", ")}` : `${cas.length + 2} tests réussis.`;
     if (erreurs.length) throw new Error(resultat.textContent);
 })();

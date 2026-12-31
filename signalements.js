@@ -11,5 +11,14 @@ window.SignalementsTaches = {
             enRetard: active && echeance < maintenant.getTime(),
             aujourdhui: active && !!tache.debut && tache.debut.slice(0, 10) === this.dateLocale(maintenant)
         };
+    },
+
+    compter(taches, maintenant) {
+        return taches.reduce((total, tache) => {
+            const signalements = this.calculer(tache, maintenant);
+            total.enRetard += Number(signalements.enRetard);
+            total.aujourdhui += Number(signalements.aujourdhui);
+            return total;
+        }, {enRetard: 0, aujourdhui: 0});
     }
 };
