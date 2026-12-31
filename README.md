@@ -5,13 +5,13 @@ Application web distincte de l'application Android MBN. Aucun compte, composant 
 ## Utiliser les notes
 
 - **Nouvelle** crée une note. Le titre est obligatoire ; la catégorie et le contenu sont facultatifs. Saisir une catégorie librement ou choisir une catégorie déjà utilisée, puis **Enregistrer**.
-- Toucher une note pour l'ouvrir, la modifier ou la supprimer. La suppression demande confirmation. Les changements ne sont sauvegardés qu'après avoir appuyé sur **Enregistrer**, en haut ou dans la barre en bas du formulaire ; un retour avec des modifications demande confirmation.
+- Toucher une note pour l'ouvrir, la modifier ou la supprimer. La suppression demande confirmation. Les changements ne sont sauvegardés qu'après avoir appuyé sur **Enregistrer**, en haut ou au bas de la carte ; un retour avec des modifications demande confirmation.
 - La recherche porte sur le titre et le contenu, sans distinction de casse ou d'accents. La liste peut être filtrée par catégorie et triée par date de création ou de modification, de la plus récente à la plus ancienne ou inversement.
 - Les données du test initial sont conservées dans le stockage local, mais ne sont pas affichées dans la liste des notes.
 
 ## Utiliser les tâches
 
-Dans **Tâches**, créer, ouvrir, modifier ou supprimer une tâche. Le titre est obligatoire ; la catégorie, les dates et la description sont facultatives. Les dates et heures correspondent à l'heure locale saisie ; la fin ne peut pas précéder le début. Le statut, la priorité et la progression sont modifiables indépendamment. Les modifications doivent être enregistrées et la suppression demande confirmation.
+Dans **Tâches**, créer, ouvrir, modifier ou supprimer une tâche. Le titre est obligatoire ; la catégorie, les dates et la description sont facultatives. Les dates et heures correspondent à l'heure locale saisie ; pour chaque date renseignée, une heure est nécessaire, et la fin ne peut pas précéder le début. À la création, le début est fixé à l'heure locale courante et la fin deux jours après. Modifier le début remet automatiquement la fin deux jours plus tard, à la même heure ; elle peut ensuite être modifiée séparément. Le statut, la priorité et la progression sont modifiables indépendamment. Les modifications doivent être enregistrées et la suppression demande confirmation.
 
 La recherche porte sur le titre et la description ; on peut filtrer par catégorie et trier par date de création ou de modification, dans les deux sens. **Masquer les tâches terminées** est activé à chaque ouverture de l'application : décocher pour les afficher. Ce filtre et les autres filtres s'appliquent à la liste comme au calendrier.
 
@@ -30,7 +30,7 @@ On peut aussi ajouter un **lien HTTPS d'une image cloud**. Un lien direct vers u
 Vérifier que l'entreprise autorise l'accès à GitHub Pages et l'utilisation de cette page sur le téléphone. Le site et ses fichiers sont publics : ne placer dans ce dossier aucune information professionnelle, donnée personnelle ou secret.
 
 1. Dans le dépôt GitHub personnel déjà utilisé pour le prototype, choisir **Add file → Upload files**.
-2. Glisser les fichiers de ce répertoire dans le dépôt, y compris le nouveau fichier `db.js`, le manifeste et le dossier `icons`, puis valider avec **Commit changes**. Les fichiers doivent rester à la racine du dépôt.
+2. Glisser les fichiers de ce répertoire dans le dépôt, notamment `db.js`, `app.js`, `taches.js`, `sw.js`, le manifeste et le dossier `icons`, puis valider avec **Commit changes**. Les fichiers doivent rester à la racine du dépôt.
 3. Attendre la fin de la publication dans l'onglet **Actions**, puis accéder à la même adresse HTTPS qu'auparavant sur le téléphone.
 4. Laisser l'appareil en ligne pour télécharger la mise à jour. Fermer complètement tous les onglets et l'application installée, puis la rouvrir ; si l'ancien écran reste affiché, renouveler l'opération après quelques instants. Le navigateur peut conserver l'ancienne version tant qu'un ancien onglet reste ouvert.
 5. Attendre l'apparition de **Notes et tâches** et le message indiquant que l'application est disponible hors ligne avant de couper le réseau.

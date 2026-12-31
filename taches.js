@@ -23,6 +23,12 @@ window.Taches = (() => {
     const categories = element("categories-taches");
     const debut = element("debut-tache");
     const fin = element("fin-tache");
+    const heureDebut = element("heure-debut-tache");
+    const heureFin = element("heure-fin-tache");
+    const debutAffiche = element("debut-affiche");
+    const finAffiche = element("fin-affiche");
+    const heureDebutAffiche = element("heure-debut-affiche");
+    const heureFinAffiche = element("heure-fin-affiche");
     const statut = element("statut-tache");
     const priorite = element("priorite-tache");
     const progression = element("progression-tache");
@@ -58,6 +64,40 @@ window.Taches = (() => {
         const [date, heure] = texte.split("T");
         const [annee, moisLocal, jourLocal] = date.split("-");
         return `${jourLocal}/${moisLocal}/${annee} ${heure.slice(0, 5)}`;
+    }
+
+    function afficherDatesFormulaire() {
+        const format = valeur => valeur ? valeur.split("-").reverse().join("/") : "JJ/MM/AAAA";
+        debutAffiche.textContent = format(debut.value);
+        finAffiche.textContent = format(fin.value);
+        heureDebutAffiche.textContent = heureDebut.value || "--:--";
+        heureFinAffiche.textContent = heureFin.value || "--:--";
+    }
+
+    function effacerErreursDates() {
+        [debut, heureDebut, fin, heureFin].forEach(champ => champ.setCustomValidity(""));
+    }
+
+    function datePlusDeuxJours(valeur) {
+        const date = new Date(`${valeur}T12:00:00Z`);
+        if (Number.isNaN(date.getTime())) return "";
+        date.setUTCDate(date.getUTCDate() + 2);
+        const resultat = date.toISOString();
+        return /^\d{4}-/.test(resultat) ? resultat.slice(0, 10) : "";
+    }
+
+    function mettreAJourFin() {
+        effacerErreursDates();
+        if (debut.value) {
+            const nouvelleDate = datePlusDeuxJours(debut.value);
+            if (nouvelleDate) {
+                fin.value = nouvelleDate;
+                heureFin.value = heureDebut.value;
+            } else {
+                debut.setCustomValidity("La date de début est trop éloignée pour calculer la fin.");
+            }
+        }
+        afficherDatesFormulaire();
     }
 
     function dateDuJour(texte) {
@@ -200,7 +240,8 @@ window.Taches = (() => {
 
     function valeurs() {
         return {
-            titre: titre.value, categorie: categorie.value, debut: debut.value, fin: fin.value,
+            titre: titre.value, categorie: categorie.value, debut: debut.value, heureDebut: heureDebut.value,
+            fin: fin.value, heureFin: heureFin.value,
             statut: statut.value, priorite: priorite.value, progression: progression.value, description: description.value
         };
     }
@@ -214,14 +255,23 @@ window.Taches = (() => {
         originale = tache;
         titre.value = tache?.titre || "";
         categorie.value = tache?.categorie || "";
-        debut.value = tache?.debut || "";
-        fin.value = tache?.fin || "";
+        if (tache) {
+            [debut.value, heureDebut.value] = tache.debut ? tache.debut.split("T") : ["", ""];
+            [fin.value, heureFin.value] = tache.fin ? tache.fin.split("T") : ["", ""];
+        } else {
+            const maintenant = new Date();
+            debut.value = dateLocale(maintenant);
+            heureDebut.value = `${String(maintenant.getHours()).padStart(2, "0")}:${String(maintenant.getMinutes()).padStart(2, "0")}`;
+            fin.value = datePlusDeuxJours(debut.value);
+            heureFin.value = heureDebut.value;
+        }
+        afficherDatesFormulaire();
         statut.value = tache?.statut || "a_faire";
         priorite.value = tache?.priorite || "normale";
         progression.value = tache ? String(tache.progression) : "0";
         description.value = tache?.description || "";
         titre.setCustomValidity("");
-        fin.setCustomValidity("");
+        effacerErreursDates();
         initial = valeurs();
         titreEdition.textContent = tache ? "Modifier la tâche" : "Nouvelle tâche";
         supprimer.hidden = !tache;
@@ -257,8 +307,22 @@ window.Taches = (() => {
         donnees.titre = donnees.titre.trim();
         donnees.categorie = donnees.categorie.trim();
         titre.setCustomValidity(donnees.titre ? "" : "Indiquez un titre pour la tâche.");
-        fin.setCustomValidity(donnees.debut && donnees.fin && donnees.fin < donnees.debut ? "La fin doit être postérieure ou égale au début." : "");
+        effacerErreursDates();
+        if (donnees.debut && !datePlusDeuxJours(donnees.debut)) debut.setCustomValidity("La date de début est trop éloignée pour calculer la fin.");
+        if (donnees.debut && !donnees.heureDebut) heureDebut.setCustomValidity("Indiquez l’heure de début ou effacez la date.");
+        if (!donnees.debut && donnees.heureDebut) debut.setCustomValidity("Indiquez la date de début ou effacez l’heure.");
+        if (donnees.fin && !donnees.heureFin) heureFin.setCustomValidity("Indiquez l’heure de fin ou effacez la date.");
+        if (!donnees.fin && donnees.heureFin) fin.setCustomValidity("Indiquez la date de fin ou effacez l’heure.");
+        const debutComplet = donnees.debut && donnees.heureDebut ? `${donnees.debut}T${donnees.heureDebut}` : "";
+        const finComplete = donnees.fin && donnees.heureFin ? `${donnees.fin}T${donnees.heureFin}` : "";
+        if (debutComplet && finComplete && finComplete < debutComplet) {
+            fin.setCustomValidity("La fin doit être postérieure ou égale au début.");
+        }
         if (!formulaire.reportValidity()) return;
+        donnees.debut = debutComplet;
+        donnees.fin = finComplete;
+        delete donnees.heureDebut;
+        delete donnees.heureFin;
         donnees.progression = Number(donnees.progression);
         bloquer(true);
         try {
@@ -293,8 +357,44 @@ window.Taches = (() => {
     });
 
     titre.addEventListener("input", () => titre.setCustomValidity(""));
-    debut.addEventListener("input", () => fin.setCustomValidity(""));
-    fin.addEventListener("input", () => fin.setCustomValidity(""));
+    debut.addEventListener("input", () => {
+        mettreAJourFin();
+    });
+    debut.addEventListener("change", () => {
+        if (!debut.value) {
+            heureDebut.value = "";
+            effacerErreursDates();
+            afficherDatesFormulaire();
+        }
+    });
+    heureDebut.addEventListener("input", mettreAJourFin);
+    fin.addEventListener("input", () => {
+        effacerErreursDates();
+        afficherDatesFormulaire();
+    });
+    fin.addEventListener("change", () => {
+        if (!fin.value) {
+            heureFin.value = "";
+            effacerErreursDates();
+            afficherDatesFormulaire();
+        }
+    });
+    heureFin.addEventListener("input", () => {
+        effacerErreursDates();
+        afficherDatesFormulaire();
+    });
+    [debut, heureDebut, fin, heureFin].forEach(champ => {
+        champ.addEventListener("click", evenement => {
+            if (typeof champ.showPicker !== "function") return;
+            try {
+                champ.showPicker();
+                evenement.preventDefault();
+            } catch (erreur) {
+                console.error("Ouverture du sélecteur impossible :", erreur);
+                afficherMessage("Impossible d’ouvrir le sélecteur de date ou d’heure. Réessayez.", true);
+            }
+        });
+    });
     ajouter.addEventListener("click", () => ouvrirEdition());
     retour.addEventListener("click", () => { if (!edition.hidden && !operation) history.back(); });
     recherche.addEventListener("input", afficher);

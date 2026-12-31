@@ -70,6 +70,7 @@ function signalerErreur(erreur) {
 
 function afficherReseau() {
     reseauStatut.textContent = navigator.onLine ? "En ligne*" : "Hors ligne";
+    reseauStatut.classList.toggle("hors-ligne", !navigator.onLine);
     reseauStatut.title = navigator.onLine
         ? "Le navigateur indique être en ligne, sans garantie d’accès à Internet."
         : "Le navigateur indique être hors ligne.";

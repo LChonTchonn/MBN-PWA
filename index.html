@@ -99,10 +99,10 @@
                         <div id="liste-photos" class="liste-photos"></div>
                     </section>
                     <p id="dates-note" class="dates-note"></p>
-                    <button id="supprimer" class="bouton-danger" type="button" hidden>Supprimer la note</button>
-                </div>
-                <div class="barre-edition-bas">
-                    <button id="enregistrer-bas" class="bouton-primaire" type="submit">Enregistrer</button>
+                    <div class="actions-formulaire">
+                        <button id="enregistrer-bas" class="bouton-enregistrer" type="submit">Enregistrer</button>
+                        <button id="supprimer" class="bouton-danger" type="button" hidden>Supprimer la note</button>
+                    </div>
                 </div>
             </form>
         </section>
@@ -164,31 +164,64 @@
                     <label for="categorie-tache">Catégorie</label>
                     <input id="categorie-tache" type="text" maxlength="100" list="categories-taches" autocomplete="off" placeholder="Choisir ou saisir une catégorie">
                     <datalist id="categories-taches"></datalist>
-                    <label for="debut-tache">Début (facultatif)</label>
-                    <input id="debut-tache" type="datetime-local">
-                    <label for="fin-tache">Fin (facultative)</label>
-                    <input id="fin-tache" type="datetime-local">
-                    <label for="statut-tache">Statut</label>
-                    <select id="statut-tache">
-                        <option value="a_faire">À faire</option>
-                        <option value="en_cours">En cours</option>
-                        <option value="terminee">Terminée</option>
-                        <option value="annulee">Annulée</option>
-                    </select>
-                    <label for="priorite-tache">Priorité</label>
-                    <select id="priorite-tache">
-                        <option value="basse">Basse</option>
-                        <option value="normale" selected>Normale</option>
-                        <option value="haute">Haute</option>
-                    </select>
-                    <label for="progression-tache">Progression (%)</label>
-                    <input id="progression-tache" type="number" min="0" max="100" step="1" value="0" required inputmode="numeric">
+                    <div class="ligne-champs deux-champs">
+                        <div class="champ-formulaire">
+                            <label for="debut-tache">Date de début</label>
+                            <div class="date-controle">
+                                <span id="debut-affiche" aria-hidden="true">JJ/MM/AAAA</span>
+                                <input id="debut-tache" type="date" lang="fr">
+                            </div>
+                            <label for="heure-debut-tache">Heure de début</label>
+                            <div class="date-controle">
+                                <span id="heure-debut-affiche" aria-hidden="true">--:--</span>
+                                <input id="heure-debut-tache" type="time" lang="fr">
+                            </div>
+                        </div>
+                        <div class="champ-formulaire">
+                            <label for="fin-tache">Date de fin</label>
+                            <div class="date-controle">
+                                <span id="fin-affiche" aria-hidden="true">JJ/MM/AAAA</span>
+                                <input id="fin-tache" type="date" lang="fr">
+                            </div>
+                            <label for="heure-fin-tache">Heure de fin</label>
+                            <div class="date-controle">
+                                <span id="heure-fin-affiche" aria-hidden="true">--:--</span>
+                                <input id="heure-fin-tache" type="time" lang="fr">
+                            </div>
+                        </div>
+                    </div>
+                    <p class="aide-champs">Dates facultatives. Modifier le début remet la fin deux jours plus tard.</p>
+                    <div class="ligne-champs trois-champs">
+                        <div class="champ-formulaire">
+                            <label for="statut-tache">Statut</label>
+                            <select id="statut-tache">
+                                <option value="a_faire">À faire</option>
+                                <option value="en_cours">En cours</option>
+                                <option value="terminee">Terminée</option>
+                                <option value="annulee">Annulée</option>
+                            </select>
+                        </div>
+                        <div class="champ-formulaire">
+                            <label for="priorite-tache">Priorité</label>
+                            <select id="priorite-tache">
+                                <option value="basse">Basse</option>
+                                <option value="normale" selected>Normale</option>
+                                <option value="haute">Haute</option>
+                            </select>
+                        </div>
+                        <div class="champ-formulaire">
+                            <label for="progression-tache">Progression (%)</label>
+                            <input id="progression-tache" type="number" min="0" max="100" step="1" value="0" required inputmode="numeric">
+                        </div>
+                    </div>
                     <label for="description-tache">Description</label>
                     <textarea id="description-tache" rows="8" placeholder="Description de la tâche…"></textarea>
                     <p id="dates-tache" class="dates-note"></p>
-                    <button id="supprimer-tache" class="bouton-danger" type="button" hidden>Supprimer la tâche</button>
+                    <div class="actions-formulaire">
+                        <button class="bouton-enregistrer" type="submit">Enregistrer</button>
+                        <button id="supprimer-tache" class="bouton-danger" type="button" hidden>Supprimer la tâche</button>
+                    </div>
                 </div>
-                <div class="barre-edition-bas"><button class="bouton-primaire" type="submit">Enregistrer</button></div>
             </form>
         </section>
     </main>
