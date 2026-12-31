@@ -47,14 +47,11 @@ window.Taches = (() => {
     let descendant = true;
     let vueCalendrier = false;
     let numeroChargement = 0;
+    let cartesAffichees = [];
+    const dateLocale = SignalementsTaches.dateLocale;
     const maintenant = new Date();
     let mois = new Date(maintenant.getFullYear(), maintenant.getMonth(), 1);
     let jour = dateLocale(maintenant);
-
-    function dateLocale(date) {
-        const partie = valeur => String(valeur).padStart(2, "0");
-        return `${date.getFullYear()}-${partie(date.getMonth() + 1)}-${partie(date.getDate())}`;
-    }
 
     function formaterJour(date) {
         return new Intl.DateTimeFormat("fr-FR", {weekday: "long", day: "numeric", month: "long", year: "numeric"}).format(date);
@@ -151,6 +148,7 @@ window.Taches = (() => {
             const bouton = document.createElement("button");
             bouton.type = "button";
             bouton.className = "jour-calendrier";
+            bouton.dataset.date = cle;
             bouton.classList.toggle("avec-taches", nombre > 0);
             bouton.classList.toggle("aujourdhui", cle === dateLocale(new Date()));
             bouton.setAttribute("aria-pressed", String(cle === jour));
@@ -177,12 +175,19 @@ window.Taches = (() => {
         const etiquette = document.createElement("span");
         etiquette.className = `statut-tache ${tache.statut}`;
         etiquette.textContent = statuts[tache.statut];
+        const retard = document.createElement("span");
+        retard.className = "signalement-tache signalement-retard";
+        retard.textContent = "En retard";
+        const aujourdhui = document.createElement("span");
+        aujourdhui.className = "signalement-tache signalement-aujourdhui";
+        aujourdhui.textContent = "Aujourd’hui";
         const importance = document.createElement("span");
         importance.className = tache.priorite === "haute" ? "priorite-haute" : "";
         importance.textContent = `Priorité ${priorites[tache.priorite].toLocaleLowerCase("fr")}`;
         const avancement = document.createElement("span");
         avancement.textContent = `${tache.progression} %`;
-        meta.append(etiquette, importance, avancement);
+        meta.append(etiquette, retard, aujourdhui, importance, avancement);
+        cartesAffichees.push({tache, retard, aujourdhui});
         const bas = document.createElement("div");
         bas.className = "note-bas";
         const cat = document.createElement("span");
@@ -206,6 +211,7 @@ window.Taches = (() => {
     }
 
     function afficher() {
+        cartesAffichees = [];
         const resultat = tachesFiltrees();
         compteur.textContent = `(${resultat.length}${resultat.length !== taches.length ? ` / ${taches.length}` : ""})`;
         boutonListe.setAttribute("aria-pressed", String(!vueCalendrier));
@@ -223,6 +229,22 @@ window.Taches = (() => {
             return;
         }
         visibles.forEach(tache => liste.appendChild(creerCarte(tache)));
+        actualiserSignalements();
+    }
+
+    function actualiserSignalements() {
+        const maintenant = new Date();
+        cartesAffichees.forEach(({tache, retard, aujourdhui}) => {
+            const signalements = SignalementsTaches.calculer(tache, maintenant);
+            retard.hidden = !signalements.enRetard;
+            aujourdhui.hidden = !signalements.aujourdhui;
+        });
+        if (vueCalendrier) {
+            const date = dateLocale(maintenant);
+            joursCalendrier.querySelectorAll("button").forEach(bouton => {
+                bouton.classList.toggle("aujourdhui", bouton.dataset.date === date);
+            });
+        }
     }
 
     async function charger() {
@@ -435,6 +457,12 @@ window.Taches = (() => {
     window.addEventListener("focus", () => {
         if (pret && !vue.hidden && edition.hidden) charger();
     });
+    document.addEventListener("visibilitychange", () => {
+        if (!document.hidden && pret && !vue.hidden && edition.hidden) charger();
+    });
+    window.setInterval(() => {
+        if (!document.hidden && pret && !vue.hidden && edition.hidden) actualiserSignalements();
+    }, 30000);
 
     return {
         demarrer() { pret = true; ajouter.disabled = false; },

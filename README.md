@@ -17,6 +17,10 @@ La recherche porte sur le titre et la description ; on peut filtrer par catégor
 
 Le calendrier s'ouvre sur le mois en cours. Les pastilles indiquent les jours concernés par les tâches filtrées ; toucher un jour affiche les tâches correspondantes. Une tâche avec début et fin apparaît sur tous les jours compris entre ces dates ; si une seule date est renseignée, elle apparaît ce jour-là. Les tâches sans date restent visibles dans la liste.
 
+Sur les cartes des tâches non terminées et non annulées, **En retard** apparaît lorsque la date et l'heure de fin sont dépassées ; **Aujourd'hui** apparaît lorsque la date de début est celle du jour local. Les deux peuvent apparaître ensemble. Ces signalements sont calculés localement, même hors connexion. Ils sont actualisés pendant l'affichage des tâches (au plus toutes les 30 secondes) et au retour dans l'application.
+
+L'application ne programme pas de notification Android quotidienne à 3 h : une application web ne peut pas garantir son exécution à cette heure lorsqu'elle est fermée et hors ligne. Les signalements sont visibles dans l'application, pas dans les notifications du téléphone.
+
 ## Photos et captures d'écran
 
 Dans une note, **Choisir des photos** sélectionne des images et captures existantes. **Prendre une photo** ouvre un aperçu dans l'application, avec l'autorisation du navigateur ; toucher **Photographier**, puis **Enregistrer la photo** et choisir son emplacement sur le téléphone. Pour limiter l'utilisation de mémoire, la photo est enregistrée au format JPEG avec un maximum de 1 280 pixels sur son plus grand côté. Pour conserver une résolution supérieure, prendre la photo avec l'application du téléphone, puis la sélectionner avec **Choisir des photos**. La photo est enregistrée à l'emplacement choisi, pas dans la base de l'application. L'application conserve uniquement une référence. Selon l'appareil, le fichier enregistré peut ne pas apparaître immédiatement dans la galerie : vérifier l'emplacement choisi.
@@ -30,7 +34,7 @@ On peut aussi ajouter un **lien HTTPS d'une image cloud**. Un lien direct vers u
 Vérifier que l'entreprise autorise l'accès à GitHub Pages et l'utilisation de cette page sur le téléphone. Le site et ses fichiers sont publics : ne placer dans ce dossier aucune information professionnelle, donnée personnelle ou secret.
 
 1. Dans le dépôt GitHub personnel déjà utilisé pour le prototype, choisir **Add file → Upload files**.
-2. Glisser les fichiers de ce répertoire dans le dépôt, notamment `db.js`, `app.js`, `taches.js`, `sw.js`, le manifeste et le dossier `icons`, puis valider avec **Commit changes**. Les fichiers doivent rester à la racine du dépôt.
+2. Glisser les fichiers de ce répertoire dans le dépôt, notamment `db.js`, `app.js`, `signalements.js`, `taches.js`, `sw.js`, le manifeste et le dossier `icons`, puis valider avec **Commit changes**. Les fichiers doivent rester à la racine du dépôt.
 3. Attendre la fin de la publication dans l'onglet **Actions**, puis accéder à la même adresse HTTPS qu'auparavant sur le téléphone.
 4. Laisser l'appareil en ligne pour télécharger la mise à jour. Fermer complètement tous les onglets et l'application installée, puis la rouvrir ; si l'ancien écran reste affiché, renouveler l'opération après quelques instants. Le navigateur peut conserver l'ancienne version tant qu'un ancien onglet reste ouvert.
 5. Attendre l'apparition de **Notes et tâches** et le message indiquant que l'application est disponible hors ligne avant de couper le réseau.
@@ -52,3 +56,5 @@ Le navigateur, le système ou la gestion de l'appareil peuvent effacer le stocka
 En cas de modification des fichiers, changer la version du nom `CACHE` dans `sw.js` et inclure toute nouvelle ressource dans sa liste avant de republier. Un accès réseau sera nécessaire pour télécharger la nouvelle version.
 
 Les tests du stockage se lancent en ouvrant `tests/notes-db.test.html` depuis un serveur web local. Ils utilisent une base temporaire distincte et vérifient la migration, les opérations sur les notes et les tâches et les conflits de modification.
+
+Les tests des signalements se lancent en ouvrant `tests/signalements.test.html` depuis un serveur web local.

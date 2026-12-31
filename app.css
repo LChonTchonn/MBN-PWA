@@ -78,6 +78,9 @@ label { display: block; color: #52657c; font-size: 12px; font-weight: 600; margi
 .statut-tache.en_cours { background: #e7eff8; color: #164e8a; }
 .statut-tache.terminee { background: #ddf3e5; color: #14613a; }
 .statut-tache.annulee { background: #ebedf0; color: #505c69; }
+.signalement-tache { padding: 2px 6px; border-radius: 4px; font-size: 12px; font-weight: 700; }
+.signalement-retard { background: #fee9e7; color: #9c2520; }
+.signalement-aujourdhui { background: #e7eff8; color: #164e8a; }
 .priorite-haute { color: #a52c25; font-weight: 700; }
 .calendrier { margin-top: 9px; padding: 8px; background: white; border: 1px solid #d5e0ec; border-radius: 6px; }
 .calendrier-entete { display: flex; justify-content: space-between; align-items: center; gap: 8px; }

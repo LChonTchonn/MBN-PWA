@@ -1,4 +1,4 @@
-const CACHE = "mbn-pwa-prototype-v9";
+const CACHE = "mbn-pwa-prototype-v10";
 const PREFIXE = "mbn-pwa-prototype-";
 const FICHIERS = [
     "./",
@@ -6,6 +6,7 @@ const FICHIERS = [
     "./app.css",
     "./db.js",
     "./app.js",
+    "./signalements.js",
     "./taches.js",
     "./manifest.webmanifest",
     "./icons/icon-192.png",
