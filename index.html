@@ -167,30 +167,32 @@
                     <div class="ligne-champs deux-champs">
                         <div class="champ-formulaire">
                             <label for="debut-tache">Date de début</label>
-                            <div class="date-controle">
-                                <span id="debut-affiche" aria-hidden="true">JJ/MM/AAAA</span>
-                                <input id="debut-tache" type="date" lang="fr">
-                            </div>
-                            <label for="heure-debut-tache">Heure de début</label>
-                            <div class="date-controle">
-                                <span id="heure-debut-affiche" aria-hidden="true">--:--</span>
-                                <input id="heure-debut-tache" type="time" lang="fr">
+                            <div class="date-heure-controle">
+                                <div class="date-controle">
+                                    <span id="debut-affiche" aria-hidden="true">JJ/MM/AAAA</span>
+                                    <input id="debut-tache" type="date" lang="fr">
+                                </div>
+                                <div class="date-controle heure-controle">
+                                    <span id="heure-debut-affiche" aria-hidden="true">--:--</span>
+                                    <input id="heure-debut-tache" type="time" lang="fr" aria-label="Heure de début">
+                                </div>
                             </div>
                         </div>
                         <div class="champ-formulaire">
                             <label for="fin-tache">Date de fin</label>
-                            <div class="date-controle">
-                                <span id="fin-affiche" aria-hidden="true">JJ/MM/AAAA</span>
-                                <input id="fin-tache" type="date" lang="fr">
-                            </div>
-                            <label for="heure-fin-tache">Heure de fin</label>
-                            <div class="date-controle">
-                                <span id="heure-fin-affiche" aria-hidden="true">--:--</span>
-                                <input id="heure-fin-tache" type="time" lang="fr">
+                            <div class="date-heure-controle">
+                                <div class="date-controle">
+                                    <span id="fin-affiche" aria-hidden="true">JJ/MM/AAAA</span>
+                                    <input id="fin-tache" type="date" lang="fr">
+                                </div>
+                                <div class="date-controle heure-controle">
+                                    <span id="heure-fin-affiche" aria-hidden="true">--:--</span>
+                                    <input id="heure-fin-tache" type="time" lang="fr" aria-label="Heure de fin">
+                                </div>
                             </div>
                         </div>
                     </div>
-                    <p class="aide-champs">Dates facultatives. Modifier le début remet la fin deux jours plus tard.</p>
+                    <p class="aide-champs">Touchez la date ou l’heure pour la modifier. Dates facultatives ; modifier le début remet la fin deux jours plus tard.</p>
                     <div class="ligne-champs trois-champs">
                         <div class="champ-formulaire">
                             <label for="statut-tache">Statut</label>
